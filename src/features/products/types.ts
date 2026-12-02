@@ -1,12 +1,10 @@
-import type { ProductCategoryId } from "@/data/productCategories";
-import type { CertificationId, ExportDocumentId } from "@/data/compliance";
 import type { Localized } from "@/lib/localized";
 
 export type StorageType = "frozen" | "chilled" | "ambient";
 
 export type ShippingOption = "dry-20ft" | "dry-40ft" | "reefer-20ft" | "reefer-40ft" | "flexibag" | "air-freight";
 
-export type ProductStatus = "active" | "coming-soon" | "draft";
+export type ProductStatus = "active" | "coming-soon" | "draft" | "archived";
 
 export interface ProductImage {
   url: string;
@@ -23,7 +21,7 @@ export interface Product {
   slug: string;
   status: ProductStatus;
   sortOrder: number;
-  categoryId: ProductCategoryId;
+  categoryId: string;
   name: Localized;
   summary: Localized;
   images: ProductImage[];
@@ -41,8 +39,8 @@ export interface Product {
     temperatureC?: number;
     options: ShippingOption[];
   };
-  certifications: CertificationId[];
-  documents: ExportDocumentId[];
+  certifications: string[];
+  documents: string[];
   specs: SpecItem[];
   availability: {
     yearRound: boolean;
@@ -50,3 +48,5 @@ export interface Product {
     note?: Localized;
   };
 }
+
+export type ProductInput = Omit<Product, "id">;

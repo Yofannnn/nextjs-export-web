@@ -1,9 +1,8 @@
 import { useTranslations } from "next-intl";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { certifications, exportDocuments } from "@/data/compliance";
 import { selectProductForRfq } from "@/features/rfq/selection";
-import { pick } from "@/lib/localized";
-import type { Product } from "./types";
+import { pick, Localized } from "@/lib/localized";
+import { Product } from "./types";
 import { useProductFormat } from "./useProductFormat";
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
@@ -28,7 +27,21 @@ function Chips({ items, empty }: { items: string[]; empty: string }) {
   );
 }
 
-export function ProductDialog({ product, categoryName, open, onOpenChange }: { product: Product | null; categoryName: string; open: boolean; onOpenChange: (open: boolean) => void }) {
+export function ProductDialog({
+  product,
+  categoryName,
+  open,
+  onOpenChange,
+  certificationNames,
+  documentNames,
+}: {
+  product: Product | null;
+  categoryName: string;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  certificationNames: Record<string, Localized>;
+  documentNames: Record<string, Localized>;
+}) {
   const t = useTranslations("Products");
   const f = useProductFormat();
 
@@ -52,10 +65,10 @@ export function ProductDialog({ product, categoryName, open, onOpenChange }: { p
             </Row>
             <Row label={t("labels.availability")}>{f.availability(product)}</Row>
             <Row label={t("labels.certifications")}>
-              <Chips empty={t("labels.none")} items={product.certifications.map((id) => pick(certifications[id].name, f.locale))} />
+              <Chips empty={t("labels.none")} items={product.certifications.map((id) => pick(certificationNames[id] ?? { en: id, id }, f.locale))} />
             </Row>
             <Row label={t("labels.documents")}>
-              <Chips empty={t("labels.none")} items={product.documents.map((id) => pick(exportDocuments[id].name, f.locale))} />
+              <Chips empty={t("labels.none")} items={product.documents.map((id) => pick(documentNames[id] ?? { en: id, id }, f.locale))} />
             </Row>
           </dl>
 

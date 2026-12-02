@@ -34,3 +34,155 @@ model AdminSession {
   @@index([expiresAt])
   @@map("admin_sessions")
 }
+
+enum ProductStatus {
+  ACTIVE
+  COMING_SOON
+  DRAFT
+  ARCHIVED
+}
+
+enum StorageType {
+  FROZEN
+  CHILLED
+  AMBIENT
+}
+
+enum ShippingOption {
+  DRY_20FT
+  DRY_40FT
+  REEFER_20FT
+  REEFER_40FT
+  FLEXIBAG
+  AIR_FREIGHT
+}
+
+enum RfqStatus {
+  NEW
+  CONTACTED
+  QUOTED
+  WON
+  LOST
+}
+
+enum Incoterm {
+  FOB
+  CIF
+  CFR
+}
+
+enum OrderFrequency {
+  ONE_TIME
+  RECURRING
+}
+
+enum PaymentTerm {
+  TT
+  LC
+  TBD
+}
+
+model ProductCategory {
+  id        String    @id
+  name      Json
+  sortOrder Int       @default(0) @map("sort_order")
+  products  Product[]
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  @@map("product_categories")
+}
+
+model Certification {
+  id          String                 @id
+  name        Json
+  description Json?
+  icon        String?
+  featured    Boolean                @default(false)
+  sortOrder   Int                    @default(0) @map("sort_order")
+  products    ProductCertification[]
+  createdAt   DateTime               @default(now()) @map("created_at")
+  updatedAt   DateTime               @updatedAt @map("updated_at")
+
+  @@map("certifications")
+}
+
+model ExportDocument {
+  id          String            @id
+  name        Json
+  description Json?
+  icon        String?
+  featured    Boolean           @default(false)
+  sortOrder   Int               @default(0) @map("sort_order")
+  products    ProductDocument[]
+  createdAt   DateTime          @default(now()) @map("created_at")
+  updatedAt   DateTime          @updatedAt @map("updated_at")
+
+  @@map("export_documents")
+}
+
+model Product {
+  id                 String                 @id @default(cuid())
+  slug               String                 @unique
+  status             ProductStatus          @default(DRAFT)
+  sortOrder          Int                    @default(0) @map("sort_order")
+  categoryId         String                 @map("category_id")
+  category           ProductCategory        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  name               Json
+  summary            Json
+  originRegions      String[]               @map("origin_regions")
+  originNote         Json?                  @map("origin_note")
+  moqValue           Float                  @map("moq_value")
+  moqUnit            String                 @default("MT") @map("moq_unit")
+  moqNote            Json?                  @map("moq_note")
+  storage            StorageType
+  temperatureC       Int?                   @map("temperature_c")
+  shippingOptions    ShippingOption[]       @map("shipping_options")
+  yearRound          Boolean                @map("year_round")
+  availabilityMonths Int[]                  @map("availability_months")
+  availabilityNote   Json?                  @map("availability_note")
+  specs              Json                   @default("[]")
+  images             ProductImage[]
+  certifications     ProductCertification[]
+  documents          ProductDocument[]
+  createdAt          DateTime               @default(now()) @map("created_at")
+  updatedAt          DateTime               @updatedAt @map("updated_at")
+
+  @@index([status, sortOrder])
+  @@index([categoryId])
+  @@map("products")
+}
+
+model ProductImage {
+  id        String  @id @default(cuid())
+  productId String  @map("product_id")
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  alt       Json
+  sortOrder Int     @default(0) @map("sort_order")
+
+  @@index([productId, sortOrder])
+  @@map("product_images")
+}
+
+model ProductCertification {
+  productId       String        @map("product_id")
+  certificationId String        @map("certification_id")
+  product         Product       @relation(fields: [productId], references: [id], onDelete: Cascade)
+  certification   Certification @relation(fields: [certificationId], references: [id], onDelete: Restrict)
+
+  @@id([productId, certificationId])
+  @@index([certificationId])
+  @@map("product_certifications")
+}
+
+model ProductDocument {
+  productId  String         @map("product_id")
+  documentId String         @map("document_id")
+  product    Product        @relation(fields: [productId], references: [id], onDelete: Cascade)
+  document   ExportDocument @relation(fields: [documentId], references: [id], onDelete: Restrict)
+
+  @@id([productId, documentId])
+  @@index([documentId])
+  @@map("product_documents")
+}

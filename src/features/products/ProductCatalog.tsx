@@ -2,16 +2,17 @@
 
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import type { Locale } from "@/i18n/routing";
-import { pick, type Localized } from "@/lib/localized";
+import { Locale } from "@/i18n/routing";
+import { pick, Localized } from "@/lib/localized";
+import { ComplianceNames } from "@/features/compliance/types";
 import { CategoryFilter } from "./CategoryFilter";
 import { ProductCard } from "./ProductCard";
 import { ProductDialog } from "./ProductDialog";
-import type { Product } from "./types";
+import { Product } from "./types";
 
 type CategoryOption = { id: string; name: Localized };
 
-export function ProductCatalog({ products, categories }: { products: Product[]; categories: readonly CategoryOption[] }) {
+export function ProductCatalog({ products, categories, compliance }: { products: Product[]; categories: readonly CategoryOption[]; compliance: ComplianceNames }) {
   const t = useTranslations("Products");
   const locale = useLocale() as Locale;
 
@@ -56,7 +57,14 @@ export function ProductCatalog({ products, categories }: { products: Product[]; 
         </div>
       )}
 
-      <ProductDialog product={selected} categoryName={selected ? categoryName(selected.categoryId) : ""} open={dialogOpen} onOpenChange={setDialogOpen} />
+      <ProductDialog
+        product={selected}
+        categoryName={selected ? categoryName(selected.categoryId) : ""}
+        open={dialogOpen}
+        onOpenChange={setDialogOpen}
+        certificationNames={compliance.certifications}
+        documentNames={compliance.documents}
+      />
     </div>
   );
 }
