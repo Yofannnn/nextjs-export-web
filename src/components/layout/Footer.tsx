@@ -1,6 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { siteConfig, whatsappUrl } from "@/config/site";
-import { getProducts } from "@/features/products/repository";
+import { getProducts } from "@/features/products/server/service";
 import type { Locale } from "@/i18n/routing";
 import { pick } from "@/lib/localized";
 import { originHubs } from "@/data/origins";
@@ -8,16 +8,10 @@ import { Anchor, Mail, MapPin, MessageCircle } from "lucide-react";
 
 const linkClass = "transition-colors hover:text-emerald-400";
 
-async function getCopyrightYear() {
-  "use cache";
-  return new Date().getFullYear();
-}
-
 export async function Footer() {
   const t = await getTranslations("Footer");
   const locale = (await getLocale()) as Locale;
   const products = await getProducts();
-  const year = await getCopyrightYear();
 
   return (
     <footer className="border-t border-navy-800 bg-navy-950 py-16 text-sm text-slate-400">
@@ -82,7 +76,7 @@ export async function Footer() {
       <div className="mx-auto mt-12 max-w-7xl border-t border-navy-900 px-4 pt-6 text-xs text-slate-500 sm:px-6 lg:px-8">
         <p>
           {t("copyright", {
-            year: String(year),
+            year: String(new Date().getFullYear()),
             company: siteConfig.name.toUpperCase(),
             tagline: siteConfig.tagline,
           })}
