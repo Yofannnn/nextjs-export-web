@@ -28,7 +28,7 @@ export default async function LocaleLayout({ children }: { children: React.React
   const locale = await getLocale();
 
   return (
-    <html lang={locale} className={jakarta.variable}>
+    <html lang={locale} className={jakarta.variable} data-scroll-behavior="smooth">
       <body className="font-sans antialiased">
         <NextIntlClientProvider>
           <TopBar />
