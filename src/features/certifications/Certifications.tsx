@@ -1,8 +1,9 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import type { Locale } from "@/i18n/routing";
-import { pick } from "@/lib/localized";
-import { featuredCertifications, featuredDocuments, type ComplianceEntry, type ComplianceIcon } from "@/data/compliance";
 import { Anchor, BadgeCheck, Leaf, ShieldCheck, Sprout, Stethoscope } from "lucide-react";
+import { Locale } from "@/i18n/routing";
+import { pick } from "@/lib/localized";
+import { listFeaturedCompliance } from "@/features/compliance/server/service";
+import { ComplianceItem } from "@/features/compliance/types";
 
 const icons = {
   shield: { Icon: ShieldCheck, className: "text-emerald-600" },
@@ -11,17 +12,17 @@ const icons = {
   health: { Icon: Stethoscope, className: "text-blue-600" },
   anchor: { Icon: Anchor, className: "text-navy-800" },
   badge: { Icon: BadgeCheck, className: "text-gold-500" },
-} satisfies Record<ComplianceIcon, { Icon: unknown; className: string }>;
+} as const;
 
-type Item = ComplianceEntry & { id: string };
+type IconKey = keyof typeof icons;
 
-function Group({ title, items, locale }: { title: string; items: Item[]; locale: Locale }) {
+function Group({ title, items, locale }: { title: string; items: ComplianceItem[]; locale: Locale }) {
   return (
     <div className="space-y-4">
       <h3 className="text-center text-sm font-bold uppercase tracking-wider text-slate-500">{title}</h3>
       <ul className="grid grid-cols-1 gap-6 text-center sm:grid-cols-3">
         {items.map((item) => {
-          const icon = item.icon ? icons[item.icon] : null;
+          const icon = item.icon ? icons[item.icon as IconKey] : undefined;
           return (
             <li key={item.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-6 transition-colors hover:border-emerald-500 motion-reduce:transition-none">
               {icon && <icon.Icon className={`mx-auto mb-2 size-10 ${icon.className}`} aria-hidden />}
@@ -38,6 +39,7 @@ function Group({ title, items, locale }: { title: string; items: Item[]; locale:
 export async function Certifications() {
   const t = await getTranslations("Certifications");
   const locale = (await getLocale()) as Locale;
+  const { certifications, documents } = await listFeaturedCompliance();
 
   return (
     <section id="certifications" aria-labelledby="certifications-title" className="bg-white py-20">
@@ -51,8 +53,8 @@ export async function Certifications() {
         </header>
 
         <div className="space-y-12">
-          <Group title={t("groups.certifications")} items={featuredCertifications} locale={locale} />
-          <Group title={t("groups.documents")} items={featuredDocuments} locale={locale} />
+          <Group title={t("groups.certifications")} items={certifications} locale={locale} />
+          <Group title={t("groups.documents")} items={documents} locale={locale} />
         </div>
       </div>
     </section>
