@@ -1,6 +1,6 @@
 import { getTranslations } from "next-intl/server";
 import { siteConfig } from "@/config/site";
-import { getRfqProductOptions } from "@/features/products/repository";
+import { getRfqProductOptions } from "@/features/products/server/service";
 import { RfqForm } from "./RfqForm";
 
 export async function RfqSection() {

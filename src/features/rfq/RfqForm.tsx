@@ -1,22 +1,16 @@
 "use client";
 
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useLocale, useTranslations } from "next-intl";
 import { SyntheticEvent, useEffect, useRef, useState } from "react";
-import { useForm } from "react-hook-form";
-import type { Locale } from "@/i18n/routing";
-import { pick, type Localized } from "@/lib/localized";
-import { submitRfq } from "./actions";
-import { Field, inputClass } from "./Field";
-import { frequencies, incoterms, paymentTerms, rfqFieldsSchema, type RfqFields } from "./schema";
-import { useRfqSelection } from "./selection";
+import { useLocale, useTranslations } from "next-intl";
 import { CheckCircle2, Loader2, Send } from "lucide-react";
-
-interface RfqFormProps {
-  products: readonly { slug: string; name: Localized }[];
-  contactEmail: string;
-  replyHours: number;
-}
+import { get, useForm, FieldPath } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { Locale } from "@/i18n/routing";
+import { pick, Localized } from "@/lib/localized";
+import { Field, fieldError, fieldId, inputClass } from "@/components/shared/FormField";
+import { submitRfq } from "./server/actions";
+import { frequencies, incoterms, paymentTerms, rfqFieldsSchema, RfqFields } from "./schema";
+import { useRfqSelection } from "./selection";
 
 type Status = "idle" | "sending" | "success" | "error";
 type ErrorKey = "invalid" | "server";
@@ -35,7 +29,7 @@ const EMPTY: RfqFields = {
   message: "",
 };
 
-export function RfqForm({ products, contactEmail, replyHours }: RfqFormProps) {
+export function RfqForm({ products, contactEmail, replyHours }: { products: readonly { slug: string; name: Localized }[]; contactEmail: string; replyHours: number }) {
   const t = useTranslations("Rfq");
   const locale = useLocale() as Locale;
 
@@ -71,17 +65,17 @@ export function RfqForm({ products, contactEmail, replyHours }: RfqFormProps) {
     if (status === "success") successHeading.current?.focus();
   }, [status]);
 
-  const message = (name: keyof RfqFields) => {
-    const code = errors[name]?.message;
+  const message = (path: FieldPath<RfqFields>) => {
+    const code = fieldError(errors, path);
     if (!code) return undefined;
     return t.has(`validation.${code}`) ? t(`validation.${code}`) : t("validation.invalid");
   };
 
-  const control = (name: keyof RfqFields) => ({
-    id: `rfq-${name}`,
-    "aria-invalid": !!errors[name],
-    "aria-describedby": errors[name] ? `rfq-${name}-error` : undefined,
-    className: inputClass(!!errors[name]),
+  const control = (path: FieldPath<RfqFields>) => ({
+    id: fieldId(path),
+    "aria-invalid": !!get(errors, path),
+    "aria-describedby": get(errors, path) ? `${fieldId(path)}-error` : undefined,
+    className: inputClass(!!get(errors, path)),
   });
 
   const onSubmit = async (values: RfqFields, metadata: { website: string; elapsedMs: number }) => {
@@ -142,7 +136,7 @@ export function RfqForm({ products, contactEmail, replyHours }: RfqFormProps) {
 
   return (
     <form noValidate onSubmit={handleFormSubmit} className="space-y-6">
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field name="fullName" label={t("fields.fullName.label")} required error={message("fullName")}>
           <input {...register("fullName")} {...control("fullName")} type="text" autoComplete="name" placeholder={t("fields.fullName.placeholder")} />
         </Field>
@@ -151,7 +145,7 @@ export function RfqForm({ products, contactEmail, replyHours }: RfqFormProps) {
         </Field>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field name="email" label={t("fields.email.label")} required error={message("email")}>
           <input {...register("email")} {...control("email")} type="email" autoComplete="email" placeholder={t("fields.email.placeholder")} />
         </Field>
@@ -160,7 +154,7 @@ export function RfqForm({ products, contactEmail, replyHours }: RfqFormProps) {
         </Field>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
         <Field name="product" label={t("fields.product.label")} required error={message("product")}>
           <select {...register("product")} {...control("product")}>
             <option value="">{t("fields.product.placeholder")}</option>
@@ -171,7 +165,7 @@ export function RfqForm({ products, contactEmail, replyHours }: RfqFormProps) {
             ))}
           </select>
         </Field>
-        <Field name="volume" label={t("fields.volume.label")} optionalLabel={t("optional")} error={message("volume")}>
+        <Field name="volume" label={t("fields.volume.label")} hint={t("optional")} error={message("volume")}>
           <input {...register("volume")} {...control("volume")} type="text" placeholder={t("fields.volume.placeholder")} />
         </Field>
         <Field name="incoterm" label={t("fields.incoterm.label")} error={message("incoterm")}>
@@ -185,7 +179,7 @@ export function RfqForm({ products, contactEmail, replyHours }: RfqFormProps) {
         </Field>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
         <Field name="country" label={t("fields.country.label")} required error={message("country")}>
           <input {...register("country")} {...control("country")} type="text" autoComplete="country-name" placeholder={t("fields.country.placeholder")} />
         </Field>
@@ -198,7 +192,7 @@ export function RfqForm({ products, contactEmail, replyHours }: RfqFormProps) {
             ))}
           </select>
         </Field>
-        <Field name="paymentTerms" label={t("fields.paymentTerms.label")} optionalLabel={t("optional")} error={message("paymentTerms")}>
+        <Field name="paymentTerms" label={t("fields.paymentTerms.label")} hint={t("optional")} error={message("paymentTerms")}>
           <select {...register("paymentTerms")} {...control("paymentTerms")}>
             {paymentTerms.map((v) => (
               <option key={v} value={v}>
@@ -209,7 +203,7 @@ export function RfqForm({ products, contactEmail, replyHours }: RfqFormProps) {
         </Field>
       </div>
 
-      <Field name="message" label={t("fields.message.label")} optionalLabel={t("optional")} error={message("message")}>
+      <Field name="message" label={t("fields.message.label")} hint={t("optional")} error={message("message")}>
         <textarea {...register("message")} {...control("message")} rows={3} placeholder={t("fields.message.placeholder")} className={`${inputClass(!!errors.message)} resize-none`} />
       </Field>
 

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { rfqStatuses } from "./types";
 
 export const incoterms = ["FOB", "CIF", "CFR"] as const;
 export const frequencies = ["one-time", "recurring"] as const;
@@ -33,6 +34,14 @@ export const rfqSubmissionSchema = rfqFieldsSchema.extend({
   locale: z.enum(["en", "id"]),
 });
 
+export const NOTE_MAX = 2000;
+
+export const rfqPipelineSchema = z.object({
+  status: z.enum(rfqStatuses),
+  internalNote: z.string().trim().max(NOTE_MAX, `Keep the note under ${NOTE_MAX} characters`),
+});
+
 export type RfqFields = z.infer<typeof rfqFieldsSchema>;
 export type RfqSubmission = z.infer<typeof rfqSubmissionSchema>;
+export type RfqPipelineValues = z.infer<typeof rfqPipelineSchema>;
 export type RfqResult = { ok: true; reference: string } | { ok: false; code: "invalid" | "server" };
