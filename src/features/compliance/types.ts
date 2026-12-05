@@ -12,3 +12,14 @@ export type ComplianceNames = {
   certifications: Record<string, Localized>;
   documents: Record<string, Localized>;
 };
+
+export type ComplianceKind = "certification" | "document";
+
+export type ComplianceRecord = ComplianceItem & {
+  sortOrder: number;
+  productCount: number;
+};
+
+export interface ComplianceInput extends ComplianceItem {
+  sortOrder: number;
+}

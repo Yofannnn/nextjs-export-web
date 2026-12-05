@@ -1,9 +1,10 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { Anchor, BadgeCheck, Leaf, ShieldCheck, Sprout, Stethoscope } from "lucide-react";
+import { Anchor, BadgeCheck, Leaf, ShieldCheck, Sprout, Stethoscope, LucideIcon } from "lucide-react";
 import { Locale } from "@/i18n/routing";
 import { pick } from "@/lib/localized";
-import { listFeaturedCompliance } from "@/features/compliance/server/service";
-import { ComplianceItem } from "@/features/compliance/types";
+import { complianceIcons, ComplianceIconKey } from "./icons";
+import { listFeaturedCompliance } from "./server/service";
+import { ComplianceItem } from "./types";
 
 const icons = {
   shield: { Icon: ShieldCheck, className: "text-emerald-600" },
@@ -12,9 +13,9 @@ const icons = {
   health: { Icon: Stethoscope, className: "text-blue-600" },
   anchor: { Icon: Anchor, className: "text-navy-800" },
   badge: { Icon: BadgeCheck, className: "text-gold-500" },
-} as const;
+} satisfies Record<ComplianceIconKey, { Icon: LucideIcon; className: string }>;
 
-type IconKey = keyof typeof icons;
+const isIconKey = (key: string): key is ComplianceIconKey => (complianceIcons as readonly string[]).includes(key);
 
 function Group({ title, items, locale }: { title: string; items: ComplianceItem[]; locale: Locale }) {
   return (
@@ -22,7 +23,7 @@ function Group({ title, items, locale }: { title: string; items: ComplianceItem[
       <h3 className="text-center text-sm font-bold uppercase tracking-wider text-slate-500">{title}</h3>
       <ul className="grid grid-cols-1 gap-6 text-center sm:grid-cols-3">
         {items.map((item) => {
-          const icon = item.icon ? icons[item.icon as IconKey] : undefined;
+          const icon = item.icon && isIconKey(item.icon) ? icons[item.icon] : undefined;
           return (
             <li key={item.id} className="rounded-2xl border border-slate-200 bg-slate-50 p-6 transition-colors hover:border-emerald-500 motion-reduce:transition-none">
               {icon && <icon.Icon className={`mx-auto mb-2 size-10 ${icon.className}`} aria-hidden />}

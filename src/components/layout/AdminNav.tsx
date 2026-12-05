@@ -1,11 +1,13 @@
 "use client";
 
 import { Link, usePathname } from "@/i18n/navigation";
-import { FolderTree, Inbox, Package } from "lucide-react";
+import { BadgeCheck, FileText, FolderTree, Inbox, Package } from "lucide-react";
 
 const items = [
   { href: "/admin/products", label: "Products", icon: Package, ready: true },
   { href: "/admin/categories", label: "Categories", icon: FolderTree, ready: true },
+  { href: "/admin/certifications", label: "Certifications", icon: BadgeCheck, ready: true },
+  { href: "/admin/documents", label: "Export documents", icon: FileText, ready: true },
   { href: "/admin/rfqs", label: "Inquiries", icon: Inbox, ready: true },
 ] as const;
 
