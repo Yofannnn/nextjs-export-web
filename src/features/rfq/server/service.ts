@@ -9,6 +9,7 @@ import { rfqSubmissionSchema, RfqFields, RfqResult } from "../schema";
 import { rfqStatuses, RfqRecord, RfqStatus } from "../types";
 import { toRfqRecord } from "./mappers";
 import { countRfqsGroupedByStatus, findRfqById, findRfqPage, insertRfq, updateRfqById } from "./repository";
+import { sendRfqNotification } from "./notify";
 
 const MIN_FILL_MS = 2000;
 
@@ -69,7 +70,16 @@ export async function processRfq(raw: unknown): Promise<RfqResult> {
       product: { id: product.id, slug: product.slug, name: product.name.en },
     });
 
-    // TODO: send an email to the buyer and the admin. The email should include the reference, product name, and a link to the admin panel.
+    try {
+      await sendRfqNotification({
+        reference: saved.reference,
+        productName: product.name.en,
+        locale,
+        data,
+      });
+    } catch (error) {
+      console.error(`[RFQ] ${saved.reference} saved, but the notification failed`, error);
+    }
 
     return { ok: true, reference: saved.reference };
   } catch (error) {
