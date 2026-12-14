@@ -96,6 +96,21 @@ model ExportDocument {
   @@map("export_documents")
 }
 
+model OriginHub {
+  id        String   @id
+  zone      Json
+  name      Json
+  area      Json
+  items     Json
+  icon      String
+  tone      String
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@map("origin_hubs")
+}
+
 model Product {
   id                 String                 @id @default(cuid())
   slug               String                 @unique
