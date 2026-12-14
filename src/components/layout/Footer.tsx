@@ -1,9 +1,9 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { siteConfig, whatsappUrl } from "@/config/site";
 import { getProducts } from "@/features/products/server/service";
-import type { Locale } from "@/i18n/routing";
+import { Locale } from "@/i18n/routing";
 import { pick } from "@/lib/localized";
-import { originHubs } from "@/data/origins";
+import { listOriginHubs } from "@/features/origins/server/service";
 import { Anchor, Mail, MapPin, MessageCircle } from "lucide-react";
 
 const linkClass = "transition-colors hover:text-emerald-400";
@@ -11,7 +11,7 @@ const linkClass = "transition-colors hover:text-emerald-400";
 export async function Footer() {
   const t = await getTranslations("Footer");
   const locale = (await getLocale()) as Locale;
-  const products = await getProducts();
+  const [products, originHubs] = await Promise.all([getProducts(), listOriginHubs()]);
 
   return (
     <footer className="border-t border-navy-800 bg-navy-950 py-16 text-sm text-slate-400">

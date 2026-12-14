@@ -1,11 +1,14 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { originHubs } from "@/data/origins";
-import type { Locale } from "@/i18n/routing";
+import { Locale } from "@/i18n/routing";
 import { OriginCard } from "./OriginCard";
+import { listOriginHubs } from "./server/service";
 
 export async function Origins() {
   const t = await getTranslations("Origins");
   const locale = (await getLocale()) as Locale;
+  const originHubs = await listOriginHubs();
+
+  if (originHubs.length === 0) return null;
 
   return (
     <section id="origins" aria-labelledby="origins-title" className="border-y border-slate-200 bg-slate-100 py-20">
