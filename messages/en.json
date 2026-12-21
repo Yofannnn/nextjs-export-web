@@ -4,25 +4,33 @@
     "description": "Direct export of seafood, highland coffee, coconut derivatives and fresh produce from Southern East Java, Indonesia."
   },
   "Hero": {
-    "badge": "Southern East Java Export Hub",
-    "title": "Indonesia's Premium Agricultural & Maritime Exporter",
-    "description": "Connecting world buyers directly with sustainably harvested seafood, highland coffee, coconut derivatives, and fresh produce from the fertile Southern Java corridor.",
-    "ctaExplore": "Explore Commodities",
-    "ctaQuote": "Get Instant Quotation",
+    "title": "From Java's south coast to your port.",
+    "description": "We export seafood, highland coffee, coconut products and fresh produce from Southern East Java. The goods come from 85+ local cooperatives and ship from Surabaya.",
+    "ctaExplore": "See commodities",
+    "ctaQuote": "Request a quotation",
     "stats": {
       "countries": "Countries Served",
       "volume": "MT Shipped Annually",
       "compliance": "Export Compliance"
     },
-    "highlights": {
-      "coldChain": {
-        "title": "Cold-Chain Logistics Integrated",
-        "description": "Equipped with temperature-controlled reefer containers (–25°C to +15°C) from harvest origins in Sendangbiru & Prigi straight to Tanjung Perak Port, Surabaya."
+    "route": {
+      "label": "Route from our origins to Tanjung Perak port",
+      "origin": {
+        "place": "Sendangbiru and Prigi",
+        "figure": "85+ cooperatives",
+        "note": "Fishermen and farmers across Malang, Blitar, Tulungagung, Trenggalek, Pacitan and Banyuwangi."
       },
-      "fairTrade": {
-        "title": "Direct Farmer & Fishermen Fair-Trade",
-        "description": "Partnering with over 85 local cooperatives across Malang, Blitar, Tulungagung, Trenggalek, Pacitan, and Banyuwangi to guarantee trace-to-source quality."
-      }
+      "road": {
+        "place": "Trans-Java toll road",
+        "figure": "3–5 hours",
+        "note": "Reefer containers hold –25°C to +15°C the whole way."
+      },
+      "port": {
+        "place": "Tanjung Perak, Surabaya",
+        "figure": "FOB loading",
+        "note": "Loaded at Surabaya, then shipped to your port."
+      },
+      "destination": "Your port"
     }
   },
   "TopBar": {
@@ -44,8 +52,7 @@
     "language": "Language"
   },
   "Products": {
-    "eyebrow": "Export Catalog",
-    "title": "Featured Commodities",
+    "title": "Commodities",
     "filterLabel": "Filter by category",
     "filterAll": "All Products",
     "viewSpecs": "View Technical Specs",
@@ -86,9 +93,8 @@
     }
   },
   "Rfq": {
-    "eyebrow": "Official B2B Channel",
-    "title": "Request for Quotation (RFQ)",
-    "subtitle": "Fill in your specs below. Our export sales manager will reply with FOB/CIF pricing within {hours} hours.",
+    "title": "Request a quotation",
+    "subtitle": "Tell us what you need. Our export sales manager replies with FOB or CIF pricing within {hours} hours.",
     "optional": "optional",
     "fields": {
       "fullName": {
@@ -149,7 +155,7 @@
         "tbd": "To be discussed"
       }
     },
-    "submit": "Submit Official Inquiry",
+    "submit": "Send inquiry",
     "sending": "Sending...",
     "success": {
       "title": "Inquiry Received!",
@@ -167,32 +173,30 @@
       "email": "Enter a valid email address.",
       "phone": "Enter a valid phone number.",
       "invalid": "Please check this field."
-    }
+    },
+    "directTitle": "Prefer to write to us directly?"
   },
   "About": {
-    "eyebrow": "About {company}",
-    "title": "Your Trusted Gateway to East Java's Southern Harvest",
+    "title": "Seafood, coffee and produce, traced from landing site to container.",
     "description": "Headquartered in East Java, Indonesia, <strong>{company}</strong> operates as an integrated export management and trading entity. We specialize in three primary sectors: <strong>Seafood & Marine Resources</strong>, <strong>Highland Plantation Produce</strong>, and <strong>Fresh Horticulture</strong>.",
     "traceability": {
-      "title": "Full Traceability",
-      "text": "From coastal landing sites & mountain estates."
+      "title": "Traceable to the source",
+      "text": "From coastal landing sites to mountain estates."
     },
     "quality": {
-      "title": "Strict Quality Assurance",
-      "text": "Phytosanitary & HACCP compliance guaranteed."
+      "title": "Quality checked",
+      "text": "Phytosanitary and HACCP compliant."
     },
-    "quote": "Ensuring pristine quality from Southern Java's rich land & ocean straight to global ports.",
+    "quote": "Quality kept intact from Southern Java's land and sea to ports worldwide.",
     "imageAlt": "Shipping containers at a port"
   },
   "Origins": {
-    "eyebrow": "Geographic Sourcing Network",
-    "title": "Southern East Java Supply Corridor",
-    "subtitle": "Strategic supply centers along the Indian Ocean coastline and volcanic mountain ranges."
+    "title": "Where your goods come from",
+    "subtitle": "Supply hubs along the Indian Ocean coast and the volcanic highlands of Southern East Java."
   },
   "Planner": {
-    "eyebrow": "Logistics Planning Tool",
-    "title": "Container Load Planner",
-    "description": "Planning your shipment from Surabaya Port (Tanjung Perak / Juanda Airport)? Enter your target weight to see the recommended container setup.",
+    "title": "Plan your containers",
+    "description": "Shipping from Surabaya (Tanjung Perak port or Juanda airport)? Enter your volume to see the container setup we recommend.",
     "routeTitle": "Inland Route:",
     "route": "Southern Origin → Tol Trans-Jawa / JLS → Tanjung Perak Port (approx. 3-5 hours transit time)",
     "sectorLabel": "Select Commodity Sector",
@@ -227,9 +231,8 @@
     "cta": "Request a quotation for this shipment"
   },
   "Certifications": {
-    "eyebrow": "International Standards",
-    "title": "Certifications & Quality Assurance",
-    "subtitle": "We strictly comply with global food safety, quarantine, and sustainable harvesting standards.",
+    "title": "Certifications and documents",
+    "subtitle": "We follow international food safety, quarantine and sustainable harvesting standards.",
     "groups": {
       "certifications": "Standards & certifications",
       "documents": "Export documents per shipment"
