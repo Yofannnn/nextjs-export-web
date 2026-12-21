@@ -1,56 +1,49 @@
-import Image from "next/image";
 import { useTranslations } from "next-intl";
-import { siteImages } from "@/config/image";
-import { HeroHighlights } from "./HeroHighlights";
+import { Link } from "@/i18n/navigation";
+import { ctaOnDark, ctaPrimary } from "@/components/shared/cta";
+import { HeroRoute } from "./HeroRoute";
 import { HeroStats } from "./HeroStats";
-import { FileText, Search, Sparkles } from "lucide-react";
+import { TextAnimate } from "@/components/ui/text-animate";
+import { BlurFade } from "@/components/ui/blur-fade";
 
 export function Hero() {
   const t = useTranslations("Hero");
-  const bg = siteImages.heroBg;
 
   return (
-    <section aria-labelledby="hero-title" className="relative overflow-hidden bg-navy-950 py-20 text-white lg:py-28">
-      <Image src={bg} alt="" fill priority sizes="100vw" className="object-cover" />
-      <div aria-hidden className="absolute inset-0 bg-linear-to-br from-navy-950/95 to-navy-900/90" />
+    <section aria-labelledby="hero-title" className="relative isolate overflow-hidden bg-ink text-reefer min-h-svh">
+      <div aria-hidden className="corrugated absolute inset-0 -z-10" />
 
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-          <div className="space-y-6 text-center lg:col-span-7 lg:text-left">
-            <p className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-3.5 py-1.5 text-xs font-bold uppercase tracking-widest text-emerald-300">
-              <Sparkles className="size-3.5" aria-hidden />
-              {t("badge")}
-            </p>
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-16 sm:px-6 sm:pb-20 sm:pt-24 lg:px-8 lg:pb-24 lg:pt-28">
+        <h1 id="hero-title" className="font-display text-balance text-[clamp(3.25rem,9.6vw,8.5rem)] leading-[0.92]">
+          {t("title")}
+        </h1>
 
-            <h1 id="hero-title" className="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
-              {t("title")}
-            </h1>
-
-            <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg lg:mx-0">{t("description")}</p>
-
-            <div className="flex flex-col items-center justify-center gap-4 pt-4 sm:flex-row lg:justify-start">
-              <a
-                href="#products"
-                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-8 py-4 text-base font-bold shadow-lg transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-300 sm:w-auto"
-              >
-                <Search className="size-5" aria-hidden />
-                {t("ctaExplore")}
-              </a>
-              <a
-                href="#rfq"
-                className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/30 bg-white/10 px-8 py-4 text-base font-bold backdrop-blur-md transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white sm:w-auto"
-              >
-                <FileText className="size-5" aria-hidden />
-                {t("ctaQuote")}
-              </a>
+        <div className="mt-10 grid gap-10 lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <TextAnimate animation="blurIn" as="p" className="max-w-[52ch] text-lg/relaxed text-ice">
+              {t("description")}
+            </TextAnimate>
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <BlurFade delay={0.3} inView>
+                <Link href="#rfq" className={ctaPrimary}>
+                  {t("ctaQuote")}
+                </Link>
+              </BlurFade>
+              <BlurFade delay={0.5} inView>
+                <Link href="#products" className={ctaOnDark}>
+                  {t("ctaExplore")}
+                </Link>
+              </BlurFade>
             </div>
+          </div>
 
+          <div className="lg:col-span-4 lg:col-start-9 lg:self-end">
             <HeroStats />
           </div>
+        </div>
 
-          <div className="lg:col-span-5">
-            <HeroHighlights />
-          </div>
+        <div className="mt-16 lg:mt-24">
+          <HeroRoute />
         </div>
       </div>
     </section>
