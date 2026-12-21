@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { Locale } from "@/i18n/routing";
 import { pick, Localized } from "@/lib/localized";
+import { BlurFade } from "@/components/ui/blur-fade";
 import { ComplianceNames } from "@/features/compliance/types";
 import { CategoryFilter } from "./CategoryFilter";
 import { ProductCard } from "./ProductCard";
@@ -28,33 +29,31 @@ export function ProductCatalog({ products, categories, compliance }: { products:
 
   return (
     <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      <div className="mb-12 flex flex-col justify-between gap-6 md:flex-row md:items-end">
-        <div>
-          <p className="text-xs font-extrabold uppercase tracking-widest text-emerald-700">{t("eyebrow")}</p>
-          <h2 id="products-title" className="text-3xl font-extrabold text-navy-900 sm:text-4xl">
-            {t("title")}
-          </h2>
-        </div>
+      <h2 id="products-title" className="font-display text-[clamp(2.25rem,4.6vw,3.75rem)] text-fg">
+        {t("title")}
+      </h2>
 
+      <div className="mt-10 border-b border-line">
         <CategoryFilter options={filterOptions} active={activeCategory} onChange={setActiveCategory} />
       </div>
 
       {visible.length === 0 ? (
-        <p className="py-12 text-center text-slate-500">{t("empty")}</p>
+        <p className="py-16 text-fg-soft">{t("empty")}</p>
       ) : (
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
-          {visible.map((product) => (
-            <ProductCard
-              key={product.id}
-              product={product}
-              categoryName={categoryName(product.categoryId)}
-              onViewSpecs={(p) => {
-                setSelected(p);
-                setDialogOpen(true);
-              }}
-            />
+        <ul className="mt-12 grid grid-cols-1 gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
+          {visible.map((product, i) => (
+            <BlurFade key={i} delay={0.3 + i * 0.05} inView>
+              <ProductCard
+                product={product}
+                categoryName={categoryName(product.categoryId)}
+                onViewSpecs={(p) => {
+                  setSelected(p);
+                  setDialogOpen(true);
+                }}
+              />
+            </BlurFade>
           ))}
-        </div>
+        </ul>
       )}
 
       <ProductDialog

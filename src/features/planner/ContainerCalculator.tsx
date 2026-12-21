@@ -1,21 +1,42 @@
 "use client";
 
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { useId, useState } from "react";
 import { useTranslations } from "next-intl";
-import type { StorageType } from "@/features/products/types";
+import { ctaPrimary } from "@/components/shared/cta";
+import { StorageType } from "@/features/products/types";
 import { planContainers } from "./plan";
 import { MAX_VOLUME_MT } from "./data";
-import { Calculator } from "lucide-react";
 
 const SECTORS: StorageType[] = ["frozen", "chilled", "ambient"];
+const MAX_GLYPHS = 12;
 
-const controlClass =
-  "w-full rounded-xl border border-slate-700 bg-navy-900 px-4 py-3 text-sm text-white focus:border-emerald-500 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/30";
+function Glyphs({ lines }: { lines: { container: string; count: number }[] }) {
+  const boxes = lines.flatMap((l) => Array.from({ length: l.count }, (_, i) => ({ id: `${l.container}-${i}`, container: l.container })));
+  const shown = boxes.slice(0, MAX_GLYPHS);
+  const hidden = boxes.length - shown.length;
+
+  return (
+    <div aria-hidden className="flex flex-wrap items-end gap-1.5">
+      {shown.map((b) => (
+        <motion.span
+          key={b.id}
+          layout
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          className={`block h-7 rounded-xs ${b.container.endsWith("40ft") ? "w-24" : "w-12"} ${b.container.startsWith("reefer") ? "bg-ice" : "bg-crane"}`}
+          style={{ backgroundImage: "repeating-linear-gradient(90deg, rgb(7 29 32 / 0.2) 0 2px, transparent 2px 6px)" }}
+        />
+      ))}
+      {hidden > 0 && <span className="pl-1 text-sm font-semibold text-ice tabular-nums">+{hidden}</span>}
+    </div>
+  );
+}
 
 export function ContainerCalculator() {
   const t = useTranslations("Planner");
-  const sectorId = useId();
   const volumeId = useId();
+  const sectorName = useId();
 
   const [storage, setStorage] = useState<StorageType>("frozen");
   const [volume, setVolume] = useState("18");
@@ -23,71 +44,85 @@ export function ContainerCalculator() {
   const plan = planContainers(Number(volume.replace(",", ".")), storage);
 
   return (
-    <div className="space-y-6 rounded-2xl border border-slate-700 bg-navy-800 p-8 shadow-2xl lg:col-span-7">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor={sectorId} className="mb-2 block text-xs font-bold uppercase text-slate-300">
-            {t("sectorLabel")}
-          </label>
-          <select id={sectorId} value={storage} onChange={(e) => setStorage(e.target.value as StorageType)} className={controlClass}>
+    <MotionConfig reducedMotion="user">
+      <div className="rounded-md border border-white/10 bg-ink-deep p-6 sm:p-10 lg:col-span-7">
+        <fieldset>
+          <legend className="text-sm font-semibold text-ice">{t("sectorLabel")}</legend>
+          <div className="mt-3 divide-y divide-white/10 border-y border-white/10">
             {SECTORS.map((s) => (
-              <option key={s} value={s}>
-                {t(`sectors.${s}`)}
-              </option>
+              <label key={s} className="group relative flex cursor-pointer items-center gap-4 py-3.5 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-crane">
+                <input type="radio" name={sectorName} value={s} checked={storage === s} onChange={() => setStorage(s)} className="peer sr-only" />
+                <span aria-hidden className="grid size-5 shrink-0 place-items-center rounded-full border-2 border-ice/50 peer-checked:border-crane peer-checked:[&>span]:scale-100">
+                  <span className="size-2.5 scale-0 rounded-full bg-crane transition-transform motion-reduce:transition-none" />
+                </span>
+                <span className="text-ice transition-colors peer-checked:text-reefer">{t(`sectors.${s}`)}</span>
+              </label>
             ))}
-          </select>
-        </div>
+          </div>
+        </fieldset>
 
-        <div>
-          <label htmlFor={volumeId} className="mb-2 block text-xs font-bold uppercase text-slate-300">
+        <div className="mt-8">
+          <label htmlFor={volumeId} className="text-sm font-semibold text-ice">
             {t("volumeLabel")}
           </label>
-          <input
-            id={volumeId}
-            type="number"
-            inputMode="decimal"
-            step="any"
-            min={1}
-            max={MAX_VOLUME_MT}
-            value={volume}
-            onChange={(e) => setVolume(e.target.value)}
-            aria-invalid={!plan}
-            className={controlClass}
-          />
+          <div className="mt-2 flex items-baseline gap-3 border-b-2 border-white/25 focus-within:border-crane">
+            <input
+              id={volumeId}
+              type="number"
+              inputMode="decimal"
+              step="any"
+              min={1}
+              max={MAX_VOLUME_MT}
+              value={volume}
+              onChange={(e) => setVolume(e.target.value)}
+              aria-invalid={!plan}
+              className="font-display w-full bg-transparent py-1 text-6xl tabular-nums text-reefer outline-none"
+            />
+            <span className="font-heading text-2xl text-ice">MT</span>
+          </div>
+        </div>
+
+        <div aria-live="polite" className="mt-10">
+          <AnimatePresence mode="wait" initial={false}>
+            {plan ? (
+              <motion.div
+                key={`${storage}-${plan.lines.map((l) => `${l.container}${l.count}`).join()}`}
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+              >
+                <p className="text-sm font-semibold text-ice">{t("resultTitle")}</p>
+                <p className="font-heading mt-2 text-3xl text-crane">{plan.lines.map((l) => t("containerLine", { count: l.count, name: t(`containers.${l.container}`) })).join(" + ")}</p>
+
+                <div className="mt-5">
+                  <Glyphs lines={plan.lines} />
+                </div>
+
+                <dl className="mt-8 grid gap-6 border-t border-white/10 pt-6 sm:grid-cols-2">
+                  <div>
+                    <dt className="text-sm text-ice/80">{t("temperatureLabel")}</dt>
+                    <dd className="mt-1 font-semibold">{t(`temperature.${storage}`)}</dd>
+                  </div>
+                  <div>
+                    <dt className="text-sm text-ice/80">{t("leadLabel")}</dt>
+                    <dd className="mt-1 font-semibold">{t(`lead.${storage}`)}</dd>
+                  </div>
+                </dl>
+
+                <p className="mt-6 max-w-[60ch] text-sm/relaxed text-ice/70">{t("disclaimer")}</p>
+                <a href="#rfq" className={`${ctaPrimary} mt-6`}>
+                  {t("cta")}
+                </a>
+              </motion.div>
+            ) : (
+              <motion.p key="invalid" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="font-semibold text-crane">
+                {t("invalid", { max: MAX_VOLUME_MT })}
+              </motion.p>
+            )}
+          </AnimatePresence>
         </div>
       </div>
-
-      <div aria-live="polite" className="space-y-4 rounded-xl border border-slate-700 bg-navy-950 p-6">
-        {plan ? (
-          <>
-            <div className="flex flex-col gap-1 border-b border-slate-800 pb-3 sm:flex-row sm:items-center sm:justify-between">
-              <span className="text-xs font-semibold uppercase text-slate-400">{t("resultTitle")}</span>
-              <span className="text-base font-extrabold text-gold-400 sm:text-right">
-                {plan.lines.map((l) => t("containerLine", { count: l.count, name: t(`containers.${l.container}`) })).join(" + ")}
-              </span>
-            </div>
-
-            <dl className="grid grid-cols-1 gap-4 text-xs sm:grid-cols-2">
-              <div>
-                <dt className="block text-slate-400">{t("temperatureLabel")}</dt>
-                <dd className="text-sm font-bold text-white">{t(`temperature.${storage}`)}</dd>
-              </div>
-              <div>
-                <dt className="block text-slate-400">{t("leadLabel")}</dt>
-                <dd className="text-sm font-bold text-emerald-400">{t(`lead.${storage}`)}</dd>
-              </div>
-            </dl>
-
-            <p className="border-t border-slate-800 pt-3 text-[11px] leading-relaxed text-slate-500">{t("disclaimer")}</p>
-            <a href="#rfq" className="inline-flex items-center gap-2 text-xs font-bold text-emerald-400 hover:text-emerald-300">
-              <Calculator className="size-4" aria-hidden />
-              {t("cta")}
-            </a>
-          </>
-        ) : (
-          <p className="text-sm font-semibold text-gold-400">{t("invalid", { max: MAX_VOLUME_MT })}</p>
-        )}
-      </div>
-    </div>
+    </MotionConfig>
   );
 }
