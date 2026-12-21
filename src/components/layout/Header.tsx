@@ -1,6 +1,7 @@
 import { Anchor } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { Link } from "@/i18n/navigation";
+import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { MobileMenu } from "./MobileMenu";
 import { NavLinks } from "./NavLinks";
@@ -20,6 +21,7 @@ export function Header() {
         <div className="flex items-center gap-3">
           <div className="hidden items-center gap-3 sm:flex">
             <LanguageSwitcher />
+            <AnimatedThemeToggler duration={1000} />
             <RfqLink />
           </div>
           <MobileMenu />
