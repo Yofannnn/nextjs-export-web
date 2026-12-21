@@ -7,7 +7,9 @@ import { get, useForm, FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Locale } from "@/i18n/routing";
 import { pick, Localized } from "@/lib/localized";
-import { Field, fieldError, fieldId, inputClass } from "@/components/shared/FormField";
+import { fieldError, fieldId } from "@/components/shared/FormField";
+import { ctaPrimary } from "@/components/shared/cta";
+import { RfqField, rfqInput } from "./RfqField";
 import { submitRfq } from "./server/actions";
 import { frequencies, incoterms, paymentTerms, rfqFieldsSchema, RfqFields } from "./schema";
 import { useRfqSelection } from "./selection";
@@ -75,7 +77,7 @@ export function RfqForm({ products, contactEmail, replyHours }: { products: read
     id: fieldId(path),
     "aria-invalid": !!get(errors, path),
     "aria-describedby": get(errors, path) ? `${fieldId(path)}-error` : undefined,
-    className: inputClass(!!get(errors, path)),
+    className: `${rfqInput(!!get(errors, path))} h-11`,
   });
 
   const onSubmit = async (values: RfqFields, metadata: { website: string; elapsedMs: number }) => {
@@ -116,16 +118,20 @@ export function RfqForm({ products, contactEmail, replyHours }: { products: read
 
   if (status === "success") {
     return (
-      <div role="status" className="space-y-4 py-4 text-center">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-          <CheckCircle2 className="size-8" aria-hidden />
+      <div role="status" className="py-6">
+        <div className="grid size-14 place-items-center rounded-full bg-crane text-ink">
+          <CheckCircle2 className="size-7" aria-hidden />
         </div>
-        <h3 ref={successHeading} tabIndex={-1} className="text-2xl font-extrabold text-navy-900 outline-none">
+        <h3 ref={successHeading} tabIndex={-1} className="font-heading mt-5 text-3xl text-fg outline-none">
           {t("success.title")}
         </h3>
-        <p className="mx-auto max-w-md text-sm text-slate-600">{t("success.body", { hours: replyHours })}</p>
-        <p className="text-sm font-bold text-navy-900">{t("success.reference", { reference })}</p>
-        <button type="button" onClick={() => setStatus("idle")} className="cursor-pointer rounded-xl bg-navy-900 px-6 py-3 text-xs font-bold text-white transition-colors hover:bg-navy-800">
+        <p className="mt-2 max-w-[48ch] text-fg-soft">{t("success.body", { hours: replyHours })}</p>
+        <p className="mt-4 font-semibold text-fg">{t("success.reference", { reference })}</p>
+        <button
+          type="button"
+          onClick={() => setStatus("idle")}
+          className="mt-6 cursor-pointer rounded-md border border-line-strong px-5 py-3 text-sm font-semibold text-fg transition-colors hover:bg-line focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg"
+        >
           {t("success.again")}
         </button>
       </div>
@@ -133,79 +139,91 @@ export function RfqForm({ products, contactEmail, replyHours }: { products: read
   }
 
   const sending = status === "sending";
+  const grid = "grid grid-cols-1 gap-5";
 
   return (
-    <form noValidate onSubmit={handleFormSubmit} className="space-y-6">
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Field name="fullName" label={t("fields.fullName.label")} required error={message("fullName")}>
-          <input {...register("fullName")} {...control("fullName")} type="text" autoComplete="name" placeholder={t("fields.fullName.placeholder")} />
-        </Field>
-        <Field name="company" label={t("fields.company.label")} required error={message("company")}>
-          <input {...register("company")} {...control("company")} type="text" autoComplete="organization" placeholder={t("fields.company.placeholder")} />
-        </Field>
-      </div>
+    <form noValidate onSubmit={handleFormSubmit} className="space-y-8">
+      <fieldset className="border-t border-line pt-3">
+        <legend className="font-heading mb-5 pr-3 text-2xl text-fg">{t("groups.contact")}</legend>
+        <div className="space-y-5">
+          <div className={`${grid} sm:grid-cols-2`}>
+            <RfqField name="fullName" label={t("fields.fullName.label")} required error={message("fullName")}>
+              <input {...register("fullName")} {...control("fullName")} type="text" autoComplete="name" placeholder={t("fields.fullName.placeholder")} />
+            </RfqField>
+            <RfqField name="company" label={t("fields.company.label")} required error={message("company")}>
+              <input {...register("company")} {...control("company")} type="text" autoComplete="organization" placeholder={t("fields.company.placeholder")} />
+            </RfqField>
+          </div>
+          <div className={`${grid} sm:grid-cols-2`}>
+            <RfqField name="email" label={t("fields.email.label")} required error={message("email")}>
+              <input {...register("email")} {...control("email")} type="email" autoComplete="email" placeholder={t("fields.email.placeholder")} />
+            </RfqField>
+            <RfqField name="phone" label={t("fields.phone.label")} required error={message("phone")}>
+              <input {...register("phone")} {...control("phone")} type="tel" autoComplete="tel" placeholder={t("fields.phone.placeholder")} />
+            </RfqField>
+          </div>
+        </div>
+      </fieldset>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Field name="email" label={t("fields.email.label")} required error={message("email")}>
-          <input {...register("email")} {...control("email")} type="email" autoComplete="email" placeholder={t("fields.email.placeholder")} />
-        </Field>
-        <Field name="phone" label={t("fields.phone.label")} required error={message("phone")}>
-          <input {...register("phone")} {...control("phone")} type="tel" autoComplete="tel" placeholder={t("fields.phone.placeholder")} />
-        </Field>
-      </div>
+      <fieldset className="border-t border-line pt-3">
+        <legend className="font-heading mb-5 pr-3 text-2xl text-fg">{t("groups.order")}</legend>
+        <div className="space-y-5">
+          <div className={`${grid} sm:grid-cols-3`}>
+            <RfqField name="product" label={t("fields.product.label")} required error={message("product")}>
+              <select {...register("product")} {...control("product")}>
+                <option value="">{t("fields.product.placeholder")}</option>
+                {products.map((p) => (
+                  <option key={p.slug} value={p.slug}>
+                    {pick(p.name, locale)}
+                  </option>
+                ))}
+              </select>
+            </RfqField>
+            <RfqField name="volume" label={t("fields.volume.label")} optional={t("optional")} error={message("volume")}>
+              <input {...register("volume")} {...control("volume")} type="text" placeholder={t("fields.volume.placeholder")} />
+            </RfqField>
+            <RfqField name="incoterm" label={t("fields.incoterm.label")} error={message("incoterm")}>
+              <select {...register("incoterm")} {...control("incoterm")}>
+                {incoterms.map((v) => (
+                  <option key={v} value={v}>
+                    {t(`options.incoterm.${v}`)}
+                  </option>
+                ))}
+              </select>
+            </RfqField>
+          </div>
+          <div className={`${grid} sm:grid-cols-3`}>
+            <RfqField name="country" label={t("fields.country.label")} required error={message("country")}>
+              <input {...register("country")} {...control("country")} type="text" autoComplete="country-name" placeholder={t("fields.country.placeholder")} />
+            </RfqField>
+            <RfqField name="frequency" label={t("fields.frequency.label")} error={message("frequency")}>
+              <select {...register("frequency")} {...control("frequency")}>
+                {frequencies.map((v) => (
+                  <option key={v} value={v}>
+                    {t(`options.frequency.${v}`)}
+                  </option>
+                ))}
+              </select>
+            </RfqField>
+            <RfqField name="paymentTerms" label={t("fields.paymentTerms.label")} optional={t("optional")} error={message("paymentTerms")}>
+              <select {...register("paymentTerms")} {...control("paymentTerms")}>
+                {paymentTerms.map((v) => (
+                  <option key={v} value={v}>
+                    {t(`options.payment.${v}`)}
+                  </option>
+                ))}
+              </select>
+            </RfqField>
+          </div>
+        </div>
+      </fieldset>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-        <Field name="product" label={t("fields.product.label")} required error={message("product")}>
-          <select {...register("product")} {...control("product")}>
-            <option value="">{t("fields.product.placeholder")}</option>
-            {products.map((p) => (
-              <option key={p.slug} value={p.slug}>
-                {pick(p.name, locale)}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field name="volume" label={t("fields.volume.label")} hint={t("optional")} error={message("volume")}>
-          <input {...register("volume")} {...control("volume")} type="text" placeholder={t("fields.volume.placeholder")} />
-        </Field>
-        <Field name="incoterm" label={t("fields.incoterm.label")} error={message("incoterm")}>
-          <select {...register("incoterm")} {...control("incoterm")}>
-            {incoterms.map((v) => (
-              <option key={v} value={v}>
-                {t(`options.incoterm.${v}`)}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </div>
-
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-3">
-        <Field name="country" label={t("fields.country.label")} required error={message("country")}>
-          <input {...register("country")} {...control("country")} type="text" autoComplete="country-name" placeholder={t("fields.country.placeholder")} />
-        </Field>
-        <Field name="frequency" label={t("fields.frequency.label")} error={message("frequency")}>
-          <select {...register("frequency")} {...control("frequency")}>
-            {frequencies.map((v) => (
-              <option key={v} value={v}>
-                {t(`options.frequency.${v}`)}
-              </option>
-            ))}
-          </select>
-        </Field>
-        <Field name="paymentTerms" label={t("fields.paymentTerms.label")} hint={t("optional")} error={message("paymentTerms")}>
-          <select {...register("paymentTerms")} {...control("paymentTerms")}>
-            {paymentTerms.map((v) => (
-              <option key={v} value={v}>
-                {t(`options.payment.${v}`)}
-              </option>
-            ))}
-          </select>
-        </Field>
-      </div>
-
-      <Field name="message" label={t("fields.message.label")} hint={t("optional")} error={message("message")}>
-        <textarea {...register("message")} {...control("message")} rows={3} placeholder={t("fields.message.placeholder")} className={`${inputClass(!!errors.message)} resize-none`} />
-      </Field>
+      <fieldset className="border-t border-line pt-3">
+        <legend className="font-heading mb-5 pr-3 text-2xl text-fg">{t("groups.notes")}</legend>
+        <RfqField name="message" label={t("fields.message.label")} optional={t("optional")} error={message("message")}>
+          <textarea {...register("message")} {...control("message")} rows={3} placeholder={t("fields.message.placeholder")} className={`${rfqInput(!!errors.message)} min-h-28 resize-y py-3`} />
+        </RfqField>
+      </fieldset>
 
       {/* Honeypot: invisible to people, tempting to bots. */}
       <div aria-hidden className="absolute left-[-9999px] h-0 w-0 overflow-hidden">
@@ -216,16 +234,12 @@ export function RfqForm({ products, contactEmail, replyHours }: { products: read
       </div>
 
       {errorKey && (
-        <p role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">
+        <p role="alert" className="border-l-4 border-red-600 bg-red-600/10 px-4 py-3 text-sm font-medium text-red-800 dark:border-red-400 dark:text-red-200">
           {t(`errors.${errorKey}`, { email: contactEmail })}
         </p>
       )}
 
-      <button
-        type="submit"
-        disabled={sending}
-        className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-emerald-600 py-4 text-sm font-extrabold text-white shadow-lg transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-70"
-      >
+      <button type="submit" disabled={sending} className={`${ctaPrimary} w-full cursor-pointer disabled:cursor-not-allowed disabled:opacity-70 sm:w-auto`}>
         {sending ? <Loader2 className="size-5 animate-spin motion-reduce:animate-none" aria-hidden /> : <Send className="size-5" aria-hidden />}
         {sending ? t("sending") : t("submit")}
       </button>
