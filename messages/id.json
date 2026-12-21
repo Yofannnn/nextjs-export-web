@@ -49,7 +49,8 @@
     "rfq": "Minta Penawaran",
     "openMenu": "Buka menu",
     "closeMenu": "Tutup menu",
-    "language": "Bahasa"
+    "language": "Bahasa",
+    "theme": "Ganti tema"
   },
   "Products": {
     "title": "Komoditas",
@@ -158,7 +159,7 @@
     "submit": "Kirim permintaan",
     "sending": "Mengirim...",
     "success": {
-      "title": "Permintaan Diterima!",
+      "title": "Permintaan diterima",
       "body": "Terima kasih. Tim ekspor kami akan menghubungi Anda dalam {hours} jam.",
       "reference": "Nomor referensi: {reference}",
       "again": "Kirim permintaan lain"
@@ -174,7 +175,12 @@
       "phone": "Masukkan nomor telepon yang valid.",
       "invalid": "Mohon periksa kolom ini."
     },
-    "directTitle": "Lebih suka menulis langsung?"
+    "directTitle": "Lebih suka menulis langsung?",
+    "groups": {
+      "contact": "Data Anda",
+      "order": "Pesanan Anda",
+      "notes": "Informasi tambahan"
+    }
   },
   "About": {
     "title": "Hasil laut, kopi, dan hasil bumi, tertelusur dari tempat pendaratan hingga kontainer.",

@@ -49,7 +49,8 @@
     "rfq": "Request Quotation",
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
-    "language": "Language"
+    "language": "Language",
+    "theme": "Switch theme"
   },
   "Products": {
     "title": "Commodities",
@@ -158,7 +159,7 @@
     "submit": "Send inquiry",
     "sending": "Sending...",
     "success": {
-      "title": "Inquiry Received!",
+      "title": "Inquiry received",
       "body": "Thank you. Our export team will contact you within {hours} hours.",
       "reference": "Reference: {reference}",
       "again": "Send another inquiry"
@@ -174,7 +175,12 @@
       "phone": "Enter a valid phone number.",
       "invalid": "Please check this field."
     },
-    "directTitle": "Prefer to write to us directly?"
+    "directTitle": "Prefer to write to us directly?",
+    "groups": {
+      "contact": "Your details",
+      "order": "Your order",
+      "notes": "Anything else we should know"
+    }
   },
   "About": {
     "title": "Seafood, coffee and produce, traced from landing site to container.",

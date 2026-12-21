@@ -4,6 +4,7 @@ import { cn } from "cn";
 import { useTranslations } from "next-intl";
 import { MouseEvent, useEffect, useRef, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
+import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { LanguageSwitcher } from "./LanguageSwitcher";
 import { navItems } from "./nav";
 import { RfqLink } from "./RfqLink";
@@ -110,6 +111,7 @@ export function MobileMenu() {
           <div className="mt-auto flex items-center justify-between gap-3 pt-6 sm:hidden">
             <div className="flex items-center gap-3">
               <LanguageSwitcher />
+              <AnimatedThemeToggler duration={1000} />
             </div>
             <div onClick={close}>
               <RfqLink />
