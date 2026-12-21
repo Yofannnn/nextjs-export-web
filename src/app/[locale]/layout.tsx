@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Footer } from "@/components/layout/Footer";
@@ -8,10 +8,10 @@ import { TopBar } from "@/components/layout/TopBar";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
-const jakarta = Plus_Jakarta_Sans({
+const archivo = Archivo({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
-  variable: "--font-jakarta",
+  axes: ["wdth"],
+  variable: "--font-archivo",
   display: "swap",
 });
 
@@ -28,7 +28,7 @@ export default async function LocaleLayout({ children }: { children: React.React
   const locale = await getLocale();
 
   return (
-    <html lang={locale} className={jakarta.variable} data-scroll-behavior="smooth">
+    <html lang={locale} className={archivo.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
       <body className="font-sans antialiased">
         <NextIntlClientProvider>
           <TopBar />

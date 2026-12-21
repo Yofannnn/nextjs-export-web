@@ -7,7 +7,7 @@ export async function Products() {
   const [products, categories, compliance] = await Promise.all([getProducts(), getProductCategories(), getComplianceNames()]);
 
   return (
-    <section id="products" aria-labelledby="products-title" className="bg-white py-20">
+    <section id="products" aria-labelledby="products-title" className="bg-page py-24 lg:py-32">
       <ProductCatalog products={products} categories={categories} compliance={compliance} />
     </section>
   );

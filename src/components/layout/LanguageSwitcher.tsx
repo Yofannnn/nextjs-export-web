@@ -1,9 +1,9 @@
 "use client";
 
+import { cn } from "cn";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
-import { routing, type Locale } from "@/i18n/routing";
-import { Globe } from "lucide-react";
+import { routing, Locale } from "@/i18n/routing";
 
 const labels: Record<Locale, { short: string; name: string }> = {
   en: { short: "EN", name: "English" },
@@ -17,8 +17,7 @@ export function LanguageSwitcher() {
   const router = useRouter();
 
   return (
-    <div role="group" aria-label={t("language")} className="flex items-center gap-0.5 rounded-lg border border-slate-300 p-0.5">
-      <Globe className="mx-1.5 size-4 text-emerald-600" aria-hidden />
+    <div role="group" aria-label={t("language")} className="flex items-center rounded-md border border-line p-0.5">
       {routing.locales.map((l) => {
         const active = l === locale;
         return (
@@ -31,9 +30,10 @@ export function LanguageSwitcher() {
             onClick={() => {
               if (!active) router.replace(pathname, { locale: l, scroll: false });
             }}
-            className={`cursor-pointer rounded-md px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${
-              active ? "bg-emerald-600 text-white" : "text-slate-600 hover:text-emerald-700"
-            }`}
+            className={cn("cursor-pointer rounded-sm px-2.5 py-1 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg", {
+              "bg-fg text-page": active,
+              "text-fg-soft hover:text-fg": !active,
+            })}
           >
             {labels[l].short}
           </button>

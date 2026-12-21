@@ -8,8 +8,8 @@ import { useProductFormat } from "./useProductFormat";
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex justify-between gap-4 py-3 text-sm">
-      <dt className="shrink-0 text-slate-500">{label}</dt>
-      <dd className="text-right font-bold text-navy-900">{children}</dd>
+      <dt className="shrink-0 text-fg-soft">{label}</dt>
+      <dd className="text-right font-bold text-fg">{children}</dd>
     </div>
   );
 }
@@ -19,7 +19,7 @@ function Chips({ items, empty }: { items: string[]; empty: string }) {
   return (
     <ul className="flex flex-wrap justify-end gap-1.5">
       {items.map((item) => (
-        <li key={item} className="rounded-md bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
+        <li key={item} className="rounded-md bg-page-alt px-2 py-1 text-xs font-semibold text-fg">
           {item}
         </li>
       ))}
@@ -50,15 +50,15 @@ export function ProductDialog({
       {product && (
         <DialogContent className="max-h-[90vh] gap-6 overflow-y-auto rounded-2xl p-8 sm:max-w-lg">
           <DialogHeader className="text-left">
-            <span className="text-xs font-extrabold uppercase tracking-wider text-emerald-700">{categoryName}</span>
-            <DialogTitle className="text-2xl font-extrabold text-navy-900">{f.name(product)}</DialogTitle>
+            <span className="text-xs font-extrabold uppercase tracking-wider text-leaf">{categoryName}</span>
+            <DialogTitle className="text-2xl font-extrabold text-fg">{f.name(product)}</DialogTitle>
             <DialogDescription>{f.summary(product)}</DialogDescription>
           </DialogHeader>
 
-          <dl className="divide-y divide-slate-100 rounded-xl border border-slate-200 px-4">
+          <dl className="divide-y divide-line rounded-xl border border-line px-4">
             <Row label={t("labels.origin")}>{f.origin(product)}</Row>
             <Row label={t("labels.moq")}>
-              <span className="text-emerald-700">{f.moq(product)}</span>
+              <span className="text-leaf">{f.moq(product)}</span>
             </Row>
             <Row label={t("labels.shipping")}>
               {f.storage(product)} · {f.shippingOptions(product)}
@@ -73,12 +73,12 @@ export function ProductDialog({
           </dl>
 
           {product.specs.length > 0 && (
-            <section className="rounded-xl bg-slate-50 p-4">
-              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-slate-500">{t("labels.specs")}</h4>
-              <ul className="space-y-1 text-xs leading-relaxed text-slate-600">
+            <section className="rounded-xl bg-page-alt p-4">
+              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-fg-soft">{t("labels.specs")}</h4>
+              <ul className="space-y-1 text-xs leading-relaxed text-fg-soft">
                 {product.specs.map((spec, i) => (
                   <li key={i}>
-                    <span className="font-bold text-navy-900">{pick(spec.label, f.locale)}:</span> {pick(spec.value, f.locale)}
+                    <span className="font-bold text-fg">{pick(spec.label, f.locale)}:</span> {pick(spec.value, f.locale)}
                   </li>
                 ))}
               </ul>
@@ -86,11 +86,7 @@ export function ProductDialog({
           )}
 
           <div className="flex gap-3">
-            <button
-              type="button"
-              onClick={() => onOpenChange(false)}
-              className="w-1/2 cursor-pointer rounded-xl bg-slate-100 py-3 text-xs font-bold text-slate-700 transition-colors hover:bg-slate-200"
-            >
+            <button type="button" onClick={() => onOpenChange(false)} className="w-1/2 cursor-pointer rounded-xl bg-page-alt py-3 text-xs font-bold text-fg transition-colors hover:bg-line">
               {t("dialog.close")}
             </button>
 
@@ -101,12 +97,12 @@ export function ProductDialog({
                   selectProductForRfq(product.slug);
                   onOpenChange(false);
                 }}
-                className="w-1/2 rounded-xl bg-emerald-600 py-3 text-center text-xs font-bold text-white transition-colors hover:bg-emerald-700"
+                className="w-1/2 rounded-xl bg-crane p-3 text-center text-xs font-bold text-ink transition-colors hover:bg-gold-400"
               >
                 {t("dialog.requestRfq")}
               </a>
             ) : (
-              <p className="flex w-1/2 items-center text-xs text-slate-500">{t("dialog.comingSoonNote")}</p>
+              <p className="flex w-1/2 items-center text-xs text-fg-soft">{t("dialog.comingSoonNote")}</p>
             )}
           </div>
         </DialogContent>

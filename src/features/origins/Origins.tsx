@@ -1,5 +1,7 @@
 import { getLocale, getTranslations } from "next-intl/server";
 import { Locale } from "@/i18n/routing";
+import { TextAnimate } from "@/components/ui/text-animate";
+import { BlurFade } from "@/components/ui/blur-fade";
 import { OriginCard } from "./OriginCard";
 import { listOriginHubs } from "./server/service";
 
@@ -11,21 +13,24 @@ export async function Origins() {
   if (originHubs.length === 0) return null;
 
   return (
-    <section id="origins" aria-labelledby="origins-title" className="border-y border-slate-200 bg-slate-100 py-20">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <header className="mx-auto mb-16 max-w-3xl space-y-3 text-center">
-          <p className="text-xs font-extrabold uppercase tracking-widest text-emerald-700">{t("eyebrow")}</p>
-          <h2 id="origins-title" className="text-3xl font-extrabold text-navy-900 sm:text-4xl">
+    <section id="origins" aria-labelledby="origins-title" className="bg-page-alt py-24 lg:py-32">
+      <div className="mx-auto grid max-w-7xl gap-12 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
+        <header className="lg:sticky lg:top-28 lg:col-span-4 lg:self-start">
+          <h2 id="origins-title" className="font-display text-balance text-[clamp(2.25rem,4.6vw,3.75rem)] text-fg">
             {t("title")}
           </h2>
-          <p className="text-sm text-slate-600 sm:text-base">{t("subtitle")}</p>
+          <TextAnimate animation="blurIn" by="word" className="mt-5 max-w-[40ch] text-lg/relaxed text-fg-soft">
+            {t("subtitle")}
+          </TextAnimate>
         </header>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {originHubs.map((hub) => (
-            <OriginCard key={hub.id} hub={hub} locale={locale} />
+        <ul className="lg:col-span-8">
+          {originHubs.map((hub, i) => (
+            <BlurFade key={i} delay={0.3 + i * 0.05} direction="up" inView>
+              <OriginCard key={hub.id} hub={hub} locale={locale} />
+            </BlurFade>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );
