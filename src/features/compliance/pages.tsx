@@ -1,5 +1,4 @@
-import { Plus } from "lucide-react";
-import Link from "next/link";
+import { NewLink, PageHeader } from "@/components/shared/admin/kit";
 import { notFound } from "next/navigation";
 import { requireAdminPage } from "@/lib/requireAdminPage";
 import { emptyComplianceForm, toComplianceFormValues } from "./mappers";
@@ -16,16 +15,7 @@ export async function ComplianceListPage({ kind }: { kind: ComplianceKind }) {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">{info.plural}</h1>
-          <p className="max-w-xl text-sm text-slate-500">{info.intro}</p>
-        </div>
-        <Link href={`${info.basePath}/new`} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700">
-          <Plus className="size-4" aria-hidden />
-          New {info.singular}
-        </Link>
-      </header>
+      <PageHeader title={info.plural} description={info.intro} action={<NewLink href={`${info.basePath}/new`}>New {info.singular}</NewLink>} />
 
       <ComplianceTable kind={kind} items={items} />
     </div>
@@ -40,7 +30,7 @@ export async function ComplianceNewPage({ kind }: { kind: ComplianceKind }) {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold text-slate-900">New {info.singular}</h1>
+      <PageHeader title={`New ${info.singular}`} />
       <ComplianceForm kind={kind} mode="create" defaultValues={emptyComplianceForm(nextSortOrder)} />
     </div>
   );
@@ -54,10 +44,7 @@ export async function ComplianceEditPage({ kind, id }: { kind: ComplianceKind; i
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Edit {info.singular}</h1>
-        <p className="font-mono text-xs text-slate-500">{item.id}</p>
-      </div>
+      <PageHeader title={`Edit ${info.singular}`} description={<span className="font-mono">{item.id}</span>} />
       <ComplianceForm kind={kind} mode="edit" defaultValues={toComplianceFormValues(item)} productCount={item.productCount} />
     </div>
   );

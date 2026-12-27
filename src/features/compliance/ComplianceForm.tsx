@@ -1,6 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import { FormMessage } from "@/components/shared/admin/kit";
+import { ConfirmButton } from "@/components/shared/admin/ConfirmButton";
+import { actionBar, buttonDanger, buttonPrimary, buttonSecondary } from "@/components/shared/admin/styles";
+import { Link } from "@/i18n/navigation";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FormProvider, useForm, useWatch, FieldPath } from "react-hook-form";
@@ -15,11 +18,6 @@ import { complianceFormSchema, ComplianceFormType } from "./schema";
 import { createComplianceAction, deleteComplianceAction, updateComplianceAction } from "./server/actions";
 import { ComplianceKind } from "./types";
 import { KINDS } from "./kinds";
-
-const buttonBase =
-  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50";
-const buttonPrimary = `${buttonBase} bg-emerald-600 text-white hover:bg-emerald-700`;
-const buttonSecondary = `${buttonBase} border border-slate-300 bg-white text-slate-700 hover:bg-slate-50`;
 
 export function ComplianceForm({ kind, mode, defaultValues, productCount = 0 }: { kind: ComplianceKind; mode: "create" | "edit"; defaultValues: ComplianceFormType; productCount?: number }) {
   const info = KINDS[kind];
@@ -69,7 +67,6 @@ export function ComplianceForm({ kind, mode, defaultValues, productCount = 0 }: 
   };
 
   const onDelete = async () => {
-    if (!window.confirm(`Delete this ${info.singular}? This cannot be undone.`)) return;
     setNotice(null);
     setServerError(null);
     setDeleting(true);
@@ -100,7 +97,7 @@ export function ComplianceForm({ kind, mode, defaultValues, productCount = 0 }: 
   return (
     <FormProvider {...methods}>
       <form noValidate onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-        <Section title={`Details`} description={info.intro}>
+        <Section title="Details" description={info.intro}>
           <LocalizedField name="name" label="Name" required />
           <LocalizedField name="description" label="Description" hint="Optional. One short line shown under the name on the website." />
 
@@ -131,27 +128,19 @@ export function ComplianceForm({ kind, mode, defaultValues, productCount = 0 }: 
             </Field>
 
             <div className="flex flex-col justify-end">
-              <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
-                <input type="checkbox" {...register("featured")} className="size-4 accent-emerald-600" />
+              <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-fg">
+                <input type="checkbox" {...register("featured")} className="size-4 accent-leaf" />
                 Show on the landing page
               </label>
-              <p className="mt-1 text-xs text-slate-500">Items that are not shown there still appear on the products that have them ticked.</p>
+              <p className="mt-1 text-xs text-fg-soft">Items that are not shown there still appear on the products that have them ticked.</p>
             </div>
           </div>
         </Section>
 
-        {notice && (
-          <div role="status" className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900">
-            {notice}
-          </div>
-        )}
-        {serverError && (
-          <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm font-semibold text-red-800">
-            {serverError}
-          </div>
-        )}
+        {notice && <FormMessage>{notice}</FormMessage>}
+        {serverError && <FormMessage error>{serverError}</FormMessage>}
 
-        <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-3 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className={actionBar}>
           <button type="submit" className={buttonPrimary} disabled={isSubmitting || deleting}>
             {mode === "create" ? `Create ${info.singular}` : "Save changes"}
           </button>
@@ -162,20 +151,22 @@ export function ComplianceForm({ kind, mode, defaultValues, productCount = 0 }: 
           {mode === "edit" && (
             <div className="ml-auto flex items-center gap-3">
               {!canDelete && (
-                <p id="compliance-delete-help" className="max-w-xs text-right text-xs text-slate-500">
+                <p id="compliance-delete-help" className="max-w-xs text-right text-xs text-fg-soft">
                   Cannot delete: {productCount} {productCount === 1 ? "product has" : "products have"} it ticked. Untick it in those products first.
                 </p>
               )}
-              <button
-                type="button"
+              <ConfirmButton
+                title={`Delete this ${info.singular}?`}
+                description="This cannot be undone."
+                confirmLabel="Delete"
                 disabled={!canDelete || deleting || isSubmitting}
                 aria-describedby={canDelete ? undefined : "compliance-delete-help"}
-                className={`${buttonSecondary} text-red-700`}
-                onClick={onDelete}
+                className={`${buttonSecondary} ${buttonDanger}`}
+                onConfirm={onDelete}
               >
                 <Trash2 className="size-4" aria-hidden />
                 Delete
-              </button>
+              </ConfirmButton>
             </div>
           )}
         </div>
