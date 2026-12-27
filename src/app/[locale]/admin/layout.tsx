@@ -1,5 +1,8 @@
 import { Metadata } from "next";
-import { AdminNav } from "@/components/layout/AdminNav";
+import { siteConfig } from "@/config/site";
+import { AdminShell } from "@/components/layout/admin/AdminShell";
+import { getCurrentAdmin } from "@/features/auth/server/service";
+import { countRfqsByStatus } from "@/features/rfq/server/service";
 
 export const dynamic = "force-dynamic";
 
@@ -9,13 +12,14 @@ export const metadata: Metadata = {
 };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
+  const admin = await getCurrentAdmin();
+  if (!admin) return <>{children}</>;
+
+  const counts = await countRfqsByStatus();
+
   return (
-    <div className="mx-auto flex min-h-screen max-w-7xl flex-col gap-6 px-4 py-6 sm:px-6 md:flex-row">
-      <aside className="md:w-52 md:shrink-0">
-        <p className="mb-3 px-3 text-xs font-extrabold uppercase tracking-widest text-emerald-700">Admin</p>
-        <AdminNav />
-      </aside>
-      <main className="min-w-0 flex-1">{children}</main>
-    </div>
+    <AdminShell brand={siteConfig.name} email={admin.email} newCount={counts.new}>
+      {children}
+    </AdminShell>
   );
 }
