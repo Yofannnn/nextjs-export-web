@@ -1,7 +1,10 @@
 "use client";
 
+import { FormMessage } from "@/components/shared/admin/kit";
+import { ConfirmButton } from "@/components/shared/admin/ConfirmButton";
+import { actionBar, buttonDanger, buttonPrimary, buttonSecondary, iconButton } from "@/components/shared/admin/styles";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FormProvider, get, useFieldArray, useForm, useFormContext, useWatch, FieldPath } from "react-hook-form";
@@ -38,13 +41,6 @@ const SHIPPING_LABELS: Record<ShippingOption, string> = {
 };
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-const buttonBase =
-  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-60";
-const buttonPrimary = `${buttonBase} bg-emerald-600 text-white hover:bg-emerald-700`;
-const buttonSecondary = `${buttonBase} border border-slate-300 bg-white text-slate-700 hover:bg-slate-50`;
-const iconButton =
-  "inline-flex size-8 cursor-pointer items-center justify-center rounded-md border border-slate-300 bg-white text-slate-600 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40";
-
 type CheckboxName = "shippingOptions" | "months" | "certifications" | "documents";
 
 function CheckboxGroup({
@@ -68,21 +64,18 @@ function CheckboxGroup({
 
   return (
     <fieldset aria-describedby={error ? `${fieldId(name)}-error` : undefined}>
-      <legend className="mb-1 text-xs font-bold uppercase text-slate-700">{legend}</legend>
-      {hint && <p className="mb-2 text-xs text-slate-500">{hint}</p>}
+      <legend className="mb-1 text-sm font-semibold text-fg">{legend}</legend>
+      {hint && <p className="mb-2 text-xs text-fg-soft">{hint}</p>}
       <div className={`grid grid-cols-2 gap-2 ${columns}`}>
         {options.map((o) => (
-          <label
-            key={o.value}
-            className="flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm text-slate-700 has-checked:border-emerald-600 has-checked:bg-emerald-50"
-          >
-            <input type="checkbox" value={o.value} {...register(name)} className="size-4 accent-emerald-600" />
+          <label key={o.value} className="flex cursor-pointer items-center gap-2 rounded-md border border-line px-3 py-2 text-sm text-fg has-checked:border-leaf has-checked:bg-leaf/10">
+            <input type="checkbox" value={o.value} {...register(name)} className="size-4 accent-leaf" />
             {o.label}
           </label>
         ))}
       </div>
       {error && (
-        <p id={`${fieldId(name)}-error`} className="mt-1 text-xs font-semibold text-red-600">
+        <p id={`${fieldId(name)}-error`} className="mt-1 text-xs font-semibold text-red-600 dark:text-red-300">
           {error}
         </p>
       )}
@@ -244,8 +237,8 @@ export function ProductForm({
         </Section>
 
         <Section title="Availability" description="When buyers can expect supply.">
-          <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-slate-700">
-            <input type="checkbox" {...register("yearRound")} className="size-4 accent-emerald-600" />
+          <label className="flex cursor-pointer items-center gap-2 text-sm font-semibold text-fg">
+            <input type="checkbox" {...register("yearRound")} className="size-4 accent-leaf" />
             Available year-round
           </label>
 
@@ -265,10 +258,10 @@ export function ProductForm({
         </Section>
 
         <Section title="Technical specifications" description="Free-form rows shown in the product dialog, e.g. Grade, Packaging.">
-          {specs.fields.length === 0 && <p className="text-sm text-slate-500">No specifications yet.</p>}
+          {specs.fields.length === 0 && <p className="text-sm text-fg-soft">No specifications yet.</p>}
           <ul className="space-y-4">
             {specs.fields.map((field, index) => (
-              <li key={field.id} className="space-y-3 rounded-xl border border-slate-200 p-4">
+              <li key={field.id} className="space-y-3 rounded-md border border-line p-4">
                 <LocalizedField name={`specs.${index}.label`} label="Label" required />
                 <LocalizedField name={`specs.${index}.value`} label="Value" required />
                 <div className="flex gap-2">
@@ -284,7 +277,7 @@ export function ProductForm({
                   >
                     <ArrowDown className="size-4" aria-hidden />
                   </button>
-                  <button type="button" className={`${iconButton} text-red-600`} aria-label={`Remove specification ${index + 1}`} onClick={() => specs.remove(index)}>
+                  <button type="button" className={`${iconButton} ${buttonDanger}`} aria-label={`Remove specification ${index + 1}`} onClick={() => specs.remove(index)}>
                     <Trash2 className="size-4" aria-hidden />
                   </button>
                 </div>
@@ -298,15 +291,15 @@ export function ProductForm({
         </Section>
 
         <Section title="Images" description="The first image is the cover shown on the card. Use full image URLs.">
-          {images.fields.length === 0 && <p className="text-sm text-slate-500">No images yet. The card shows a placeholder icon.</p>}
+          {images.fields.length === 0 && <p className="text-sm text-fg-soft">No images yet. The card shows a placeholder icon.</p>}
           <ul className="space-y-4">
             {images.fields.map((field, index) => {
               const url = imageValues?.[index]?.url ?? "";
               const previewable = /^https?:\/\//.test(url ?? "");
               return (
-                <li key={field.id} className="space-y-3 rounded-xl border border-slate-200 p-4">
+                <li key={field.id} className="space-y-3 rounded-md border border-line p-4">
                   <div className="flex items-start gap-4">
-                    <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-slate-100 text-[10px] text-slate-400">
+                    <div className="flex size-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-page-alt text-[10px] text-fg-soft">
                       {previewable ? <Image src={url} alt="" width={80} height={80} className="size-full object-cover" /> : "preview"}
                     </div>
                     <Field name={`images.${index}.url`} label={index === 0 ? "Image URL (cover)" : "Image URL"} required error={message(`images.${index}.url`)} className="flex-1">
@@ -327,7 +320,7 @@ export function ProductForm({
                     >
                       <ArrowDown className="size-4" aria-hidden />
                     </button>
-                    <button type="button" className={`${iconButton} text-red-600`} aria-label={`Remove image ${index + 1}`} onClick={() => images.remove(index)}>
+                    <button type="button" className={`${iconButton} ${buttonDanger}`} aria-label={`Remove image ${index + 1}`} onClick={() => images.remove(index)}>
                       <Trash2 className="size-4" aria-hidden />
                     </button>
                   </div>
@@ -341,18 +334,10 @@ export function ProductForm({
           </button>
         </Section>
 
-        {notice && (
-          <div role="status" className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900">
-            {notice}
-          </div>
-        )}
-        {serverError && (
-          <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm font-semibold text-red-800">
-            {serverError}
-          </div>
-        )}
+        {notice && <FormMessage>{notice}</FormMessage>}
+        {serverError && <FormMessage error>{serverError}</FormMessage>}
 
-        <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-3 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className={actionBar}>
           <button type="submit" className={buttonPrimary} disabled={isSubmitting}>
             {mode === "create" ? "Create product" : "Save changes"}
           </button>
@@ -361,22 +346,20 @@ export function ProductForm({
           </Link>
 
           {mode === "edit" && (
-            <button
-              type="button"
-              className={`${buttonSecondary} ml-auto text-red-700`}
-              onClick={() => {
-                if (window.confirm("Archive this product? It disappears from the website. Press Save changes to apply.")) {
-                  setValue("status", "archived", { shouldDirty: true });
-                }
-              }}
+            <ConfirmButton
+              title="Archive this product?"
+              description="It disappears from the website after you press Save changes."
+              confirmLabel="Archive"
+              className={`${buttonSecondary} ml-auto ${buttonDanger}`}
+              onConfirm={() => setValue("status", "archived", { shouldDirty: true })}
             >
               <Archive className="size-4" aria-hidden />
               Archive
-            </button>
+            </ConfirmButton>
           )}
 
           {submitCount > 0 && errorCount > 0 && !serverError && (
-            <p role="alert" className="w-full text-sm font-semibold text-red-600">
+            <p role="alert" className="w-full text-sm font-semibold text-red-600 dark:text-red-300">
               Please fix the highlighted fields ({errorCount} {errorCount === 1 ? "section has" : "sections have"} errors).
             </p>
           )}

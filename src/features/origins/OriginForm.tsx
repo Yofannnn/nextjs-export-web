@@ -1,6 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import { FormMessage } from "@/components/shared/admin/kit";
+import { ConfirmButton } from "@/components/shared/admin/ConfirmButton";
+import { actionBar, buttonDanger, buttonPrimary, buttonSecondary } from "@/components/shared/admin/styles";
+import { Link } from "@/i18n/navigation";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,11 +16,6 @@ import { slugify } from "@/lib/slug";
 import { MAX_ORIGIN_ITEMS, ORIGIN_ICON_LABELS, ORIGIN_TONE_LABELS, originIcons, originTones } from "./constants";
 import { originFormSchema, OriginFormType } from "./schema";
 import { createOriginAction, deleteOriginAction, updateOriginAction } from "./server/actions";
-
-const buttonBase =
-  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50";
-const buttonPrimary = `${buttonBase} bg-emerald-600 text-white hover:bg-emerald-700`;
-const buttonSecondary = `${buttonBase} border border-slate-300 bg-white text-slate-700 hover:bg-slate-50`;
 
 export function OriginForm({ mode, defaultValues }: { mode: "create" | "edit"; defaultValues: OriginFormType }) {
   const router = useRouter();
@@ -71,7 +69,6 @@ export function OriginForm({ mode, defaultValues }: { mode: "create" | "edit"; d
   };
 
   const onDelete = async () => {
-    if (!window.confirm("Delete this origin? It disappears from the website. This cannot be undone.")) return;
     setNotice(null);
     setServerError(null);
     setDeleting(true);
@@ -162,7 +159,7 @@ export function OriginForm({ mode, defaultValues }: { mode: "create" | "edit"; d
           </div>
 
           {itemsError && (
-            <p role="alert" className="text-xs font-semibold text-red-600">
+            <p role="alert" className="text-xs font-semibold text-red-600 dark:text-red-300">
               {itemsError}
             </p>
           )}
@@ -173,18 +170,10 @@ export function OriginForm({ mode, defaultValues }: { mode: "create" | "edit"; d
           </button>
         </Section>
 
-        {notice && (
-          <div role="status" className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900">
-            {notice}
-          </div>
-        )}
-        {serverError && (
-          <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm font-semibold text-red-800">
-            {serverError}
-          </div>
-        )}
+        {notice && <FormMessage>{notice}</FormMessage>}
+        {serverError && <FormMessage error>{serverError}</FormMessage>}
 
-        <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-3 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className={actionBar}>
           <button type="submit" className={buttonPrimary} disabled={isSubmitting || deleting}>
             {mode === "create" ? "Create origin" : "Save changes"}
           </button>
@@ -194,10 +183,17 @@ export function OriginForm({ mode, defaultValues }: { mode: "create" | "edit"; d
 
           {mode === "edit" && (
             <div className="ml-auto">
-              <button type="button" disabled={deleting || isSubmitting} className={`${buttonSecondary} text-red-700`} onClick={onDelete}>
+              <ConfirmButton
+                title="Delete this origin?"
+                description="It disappears from the website. This cannot be undone."
+                confirmLabel="Delete"
+                disabled={deleting || isSubmitting}
+                className={`${buttonSecondary} ${buttonDanger}`}
+                onConfirm={onDelete}
+              >
                 <Trash2 className="size-4" aria-hidden />
                 Delete
-              </button>
+              </ConfirmButton>
             </div>
           )}
         </div>

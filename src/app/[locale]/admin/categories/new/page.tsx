@@ -1,4 +1,5 @@
 import { requireAdminPage } from "@/lib/requireAdminPage";
+import { PageHeader } from "@/components/shared/admin/kit";
 import { CategoryForm } from "@/features/products/categories/CategoryForm";
 import { listProductCategoriesAdmin } from "@/features/products/categories/server/service";
 
@@ -9,7 +10,7 @@ export default async function NewCategoryPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-2xl font-extrabold text-slate-900">New category</h1>
+      <PageHeader title="New category" />
       <CategoryForm mode="create" defaultValues={{ id: "", name: { en: "", id: "" }, sortOrder: String(nextSortOrder) }} />
     </div>
   );
