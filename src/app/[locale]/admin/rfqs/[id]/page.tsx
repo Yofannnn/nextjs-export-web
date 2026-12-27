@@ -1,8 +1,9 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, Mail, MessageCircle } from "lucide-react";
+import { Mail, MessageCircle } from "lucide-react";
 import { requireAdminPage } from "@/lib/requireAdminPage";
 import { formatDateTime } from "@/lib/format";
+import { BackLink, PageHeader } from "@/components/shared/admin/kit";
+import { buttonPrimary, buttonSecondary } from "@/components/shared/admin/styles";
 import { RfqDetails } from "@/features/rfq/RfqDetails";
 import { RfqPipelineForm } from "@/features/rfq/RfqPipelineForm";
 import { RfqStatusBadge } from "@/features/rfq/RfqStatusBadge";
@@ -19,40 +20,31 @@ export default async function AdminRfqDetailPage({ params }: { params: Promise<{
 
   return (
     <div className="space-y-6">
-      <Link href="/admin/rfqs" className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-slate-900">
-        <ArrowLeft className="size-4" aria-hidden />
-        All inquiries
-      </Link>
+      <BackLink href="/admin/rfqs">All inquiries</BackLink>
 
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-1">
-          <div className="flex items-center gap-3">
-            <h1 className="font-mono text-2xl font-extrabold text-slate-900">{rfq.reference}</h1>
+      <PageHeader
+        title={rfq.reference}
+        description={
+          <span className="flex flex-wrap items-center gap-2">
             <RfqStatusBadge status={rfq.status} />
-          </div>
-          <p className="text-sm text-slate-500">
             {rfq.company} · received {formatDateTime(rfq.createdAt)}
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <a href={mailtoLink(rfq)} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-sm font-bold text-white hover:bg-emerald-700">
-            <Mail className="size-4" aria-hidden />
-            Reply by email
-          </a>
-          {whatsapp && (
-            <a
-              href={whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-bold text-slate-700 hover:bg-slate-50"
-            >
-              <MessageCircle className="size-4" aria-hidden />
-              WhatsApp
+          </span>
+        }
+        action={
+          <div className="flex flex-wrap gap-2">
+            <a href={mailtoLink(rfq)} className={buttonPrimary}>
+              <Mail className="size-4" aria-hidden />
+              Reply by email
             </a>
-          )}
-        </div>
-      </header>
+            {whatsapp && (
+              <a href={whatsapp} target="_blank" rel="noopener noreferrer" className={buttonSecondary}>
+                <MessageCircle className="size-4" aria-hidden />
+                WhatsApp
+              </a>
+            )}
+          </div>
+        }
+      />
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
@@ -61,7 +53,7 @@ export default async function AdminRfqDetailPage({ params }: { params: Promise<{
 
         <div className="space-y-6">
           <RfqPipelineForm key={rfq.id} rfqId={rfq.id} defaultStatus={rfq.status} defaultNote={rfq.internalNote ?? ""} />
-          <p className="px-1 text-xs text-slate-500">Last updated {formatDateTime(rfq.updatedAt)}</p>
+          <p className="px-1 text-xs text-fg-soft">Last updated {formatDateTime(rfq.updatedAt)}</p>
         </div>
       </div>
     </div>
