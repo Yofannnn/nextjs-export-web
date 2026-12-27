@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { requireAdminPage } from "@/lib/requireAdminPage";
+import { PageHeader } from "@/components/shared/admin/kit";
 import { toOriginFormValues } from "@/features/origins/mappers";
 import { OriginForm } from "@/features/origins/OriginForm";
 import { getOriginById } from "@/features/origins/server/service";
@@ -12,10 +13,7 @@ export default async function EditOriginPage({ params }: { params: Promise<{ id:
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-extrabold text-slate-900">Edit origin</h1>
-        <p className="font-mono text-xs text-slate-500">{origin.id}</p>
-      </div>
+      <PageHeader title="Edit origin" description={<span className="font-mono">{origin.id}</span>} />
       <OriginForm mode="edit" defaultValues={toOriginFormValues(origin)} />
     </div>
   );

@@ -6,6 +6,7 @@ import { ThemeProvider } from "@/components/layout/ThemeProvider";
 import { Footer } from "@/components/layout/Footer";
 import { Header } from "@/components/layout/Header";
 import { TopBar } from "@/components/layout/TopBar";
+import { HideOnAdmin } from "@/components/layout/HideOnAdmin";
 import { routing } from "@/i18n/routing";
 import "../globals.css";
 
@@ -33,10 +34,14 @@ export default async function LocaleLayout({ children }: { children: React.React
       <body className="font-sans antialiased">
         <ThemeProvider>
           <NextIntlClientProvider>
-            <TopBar />
-            <Header />
+            <HideOnAdmin>
+              <TopBar />
+              <Header />
+            </HideOnAdmin>
             {children}
-            <Footer />
+            <HideOnAdmin>
+              <Footer />
+            </HideOnAdmin>
           </NextIntlClientProvider>
         </ThemeProvider>
       </body>

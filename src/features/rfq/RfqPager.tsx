@@ -1,3 +1,4 @@
+import { buttonSmall } from "@/components/shared/admin/styles";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Link } from "@/i18n/navigation";
 import { RfqStatus } from "./types";
@@ -17,12 +18,12 @@ export function RfqPager({ page, pageCount, pageSize, total, status, search }: {
     return qs ? `/admin/rfqs?${qs}` : "/admin/rfqs";
   };
 
-  const linkClass = "inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50";
-  const disabledClass = "inline-flex cursor-not-allowed items-center gap-1 rounded-lg border border-slate-200 px-3 py-1.5 text-sm font-semibold text-slate-300";
+  const linkClass = buttonSmall;
+  const disabledClass = `${buttonSmall} pointer-events-none opacity-40`;
 
   return (
     <nav aria-label="Pages" className="flex flex-wrap items-center justify-between gap-3">
-      <p className="text-sm text-slate-500">
+      <p className="text-sm text-fg-soft">
         Showing {from}-{to} of {total}
       </p>
       <div className="flex items-center gap-2">
@@ -37,7 +38,7 @@ export function RfqPager({ page, pageCount, pageSize, total, status, search }: {
             Previous
           </span>
         )}
-        <span className="px-1 text-sm text-slate-500">
+        <span className="px-1 text-sm text-fg-soft">
           Page {page} of {pageCount}
         </span>
         {page < pageCount ? (

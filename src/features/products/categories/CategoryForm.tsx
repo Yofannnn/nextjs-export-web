@@ -1,6 +1,9 @@
 "use client";
 
-import Link from "next/link";
+import { FormMessage } from "@/components/shared/admin/kit";
+import { ConfirmButton } from "@/components/shared/admin/ConfirmButton";
+import { actionBar, buttonDanger, buttonPrimary, buttonSecondary } from "@/components/shared/admin/styles";
+import { Link } from "@/i18n/navigation";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -12,11 +15,6 @@ import { goToSignIn } from "@/features/auth/utils";
 import { slugify } from "@/lib/slug";
 import { categoryFormSchema, CategoryFormType } from "./schema";
 import { createCategoryAction, deleteCategoryAction, updateCategoryAction } from "./server/actions";
-
-const buttonBase =
-  "inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-50";
-const buttonPrimary = `${buttonBase} bg-emerald-600 text-white hover:bg-emerald-700`;
-const buttonSecondary = `${buttonBase} border border-slate-300 bg-white text-slate-700 hover:bg-slate-50`;
 
 export function CategoryForm({ mode, defaultValues, productCount = 0 }: { mode: "create" | "edit"; defaultValues: CategoryFormType; productCount?: number }) {
   const router = useRouter();
@@ -67,7 +65,6 @@ export function CategoryForm({ mode, defaultValues, productCount = 0 }: { mode: 
   };
 
   const onDelete = async () => {
-    if (!window.confirm("Delete this category? This cannot be undone.")) return;
     setNotice(null);
     setServerError(null);
     setDeleting(true);
@@ -121,18 +118,10 @@ export function CategoryForm({ mode, defaultValues, productCount = 0 }: { mode: 
           </div>
         </Section>
 
-        {notice && (
-          <div role="status" className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm font-semibold text-emerald-900">
-            {notice}
-          </div>
-        )}
-        {serverError && (
-          <div role="alert" className="rounded-xl border border-red-300 bg-red-50 p-4 text-sm font-semibold text-red-800">
-            {serverError}
-          </div>
-        )}
+        {notice && <FormMessage>{notice}</FormMessage>}
+        {serverError && <FormMessage error>{serverError}</FormMessage>}
 
-        <div className="sticky bottom-0 -mx-4 flex flex-wrap items-center gap-3 border-t border-slate-200 bg-white/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className={actionBar}>
           <button type="submit" className={buttonPrimary} disabled={isSubmitting || deleting}>
             {mode === "create" ? "Create category" : "Save changes"}
           </button>
@@ -143,20 +132,22 @@ export function CategoryForm({ mode, defaultValues, productCount = 0 }: { mode: 
           {mode === "edit" && (
             <div className="ml-auto flex items-center gap-3">
               {!canDelete && (
-                <p id="category-delete-help" className="max-w-xs text-right text-xs text-slate-500">
+                <p id="category-delete-help" className="max-w-xs text-right text-xs text-fg-soft">
                   Cannot delete: {productCount} {productCount === 1 ? "product uses" : "products use"} it (archived ones count too). Move them to another category first.
                 </p>
               )}
-              <button
-                type="button"
+              <ConfirmButton
+                title="Delete this category?"
+                description="This cannot be undone."
+                confirmLabel="Delete"
                 disabled={!canDelete || deleting || isSubmitting}
                 aria-describedby={canDelete ? undefined : "category-delete-help"}
-                className={`${buttonSecondary} text-red-700`}
-                onClick={onDelete}
+                className={`${buttonSecondary} ${buttonDanger}`}
+                onConfirm={onDelete}
               >
                 <Trash2 className="size-4" aria-hidden />
                 Delete
-              </button>
+              </ConfirmButton>
             </div>
           )}
         </div>

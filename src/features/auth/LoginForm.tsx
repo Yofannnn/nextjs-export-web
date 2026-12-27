@@ -1,11 +1,13 @@
 "use client";
 
+import { FormMessage } from "@/components/shared/admin/kit";
+import { buttonPrimary } from "@/components/shared/admin/styles";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader2, LogIn } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FormProvider, useForm, type FieldPath } from "react-hook-form";
-import { Field, fieldError } from "@/components/shared/FormField";
+import { Field, fieldError, fieldId, inputClass } from "@/components/shared/FormField";
 import { loginSchema, type LoginType } from "./schema";
 import { loginAction } from "./server/actions";
 
@@ -50,37 +52,31 @@ export function LoginForm({ next }: { next?: string }) {
         <Field name="email" label="Email" required error={fieldError(errors, "email")}>
           <input
             {...register("email")}
-            id="login-email"
+            id={fieldId("email")}
+            className={inputClass(!!errors.email)}
             type="email"
             autoComplete="username"
             autoFocus
             aria-invalid={!!errors.email}
-            aria-describedby={errors.email ? "login-email-error" : undefined}
+            aria-describedby={errors.email ? `${fieldId("email")}-error` : undefined}
           />
         </Field>
 
         <Field name="password" label="Password" required error={fieldError(errors, "password")}>
           <input
             {...register("password")}
-            id="login-password"
+            id={fieldId("password")}
+            className={inputClass(!!errors.password)}
             type="password"
             autoComplete="current-password"
             aria-invalid={!!errors.password}
-            aria-describedby={errors.password ? "login-password-error" : undefined}
+            aria-describedby={errors.password ? `${fieldId("password")}-error` : undefined}
           />
         </Field>
 
-        {error && (
-          <p role="alert" className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm font-semibold text-red-800">
-            {error}
-          </p>
-        )}
+        {error && <FormMessage error>{error}</FormMessage>}
 
-        <button
-          type="submit"
-          disabled={isSubmitting}
-          className="flex w-full cursor-pointer items-center justify-center gap-2 rounded-lg bg-emerald-600 py-2.5 text-sm font-bold text-white transition-colors hover:bg-emerald-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:cursor-not-allowed disabled:opacity-60"
-        >
+        <button type="submit" disabled={isSubmitting} className={`${buttonPrimary} w-full py-2.5`}>
           {isSubmitting ? <Loader2 className="size-4 animate-spin motion-reduce:animate-none" aria-hidden /> : <LogIn className="size-4" aria-hidden />}
           {isSubmitting ? "Signing in..." : "Sign in"}
         </button>

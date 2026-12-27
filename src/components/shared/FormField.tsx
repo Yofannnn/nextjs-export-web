@@ -8,8 +8,8 @@ export function fieldError<T extends FieldValues>(errors: FieldErrors<T>, path: 
 }
 
 export const inputClass = (hasError = false) =>
-  `w-full rounded-lg border bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/30 read-only:bg-slate-100 read-only:text-slate-500 ${
-    hasError ? "border-red-500" : "border-slate-300 focus:border-emerald-600"
+  `w-full rounded-md border bg-field px-3 py-2 text-sm text-fg placeholder:text-fg-soft/60 focus:outline-none focus-visible:ring-2 focus-visible:ring-leaf/40 [&[readonly]]:bg-page-alt [&[readonly]]:text-fg-soft ${
+    hasError ? "border-red-500" : "border-line-strong focus:border-leaf"
   }`;
 
 export function Field({
@@ -32,22 +32,22 @@ export function Field({
   const id = fieldId(name);
   return (
     <div className={className}>
-      <label htmlFor={id} className="mb-1 block text-xs font-bold uppercase text-slate-700">
+      <label htmlFor={id} className="mb-1 block text-sm font-semibold text-fg">
         {label}
         {required && (
-          <span aria-hidden className="text-emerald-700">
+          <span aria-hidden className="text-leaf">
             *
           </span>
         )}
       </label>
       {children}
       {hint && !error && (
-        <p id={`${id}-hint`} className="mt-1 text-xs text-slate-500">
+        <p id={`${id}-hint`} className="mt-1 text-xs text-fg-soft">
           {hint}
         </p>
       )}
       {error && (
-        <p id={`${id}-error`} className="mt-1 text-xs font-semibold text-red-600">
+        <p id={`${id}-error`} className="mt-1 text-xs font-semibold text-red-600 dark:text-red-300">
           {error}
         </p>
       )}
@@ -57,10 +57,10 @@ export function Field({
 
 export function Section({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <section className="space-y-5 rounded-lg border border-line bg-surface p-5 sm:p-6">
       <header>
-        <h2 className="text-base font-extrabold text-slate-900">{title}</h2>
-        {description && <p className="mt-0.5 text-xs text-slate-500">{description}</p>}
+        <h2 className="font-heading text-2xl text-fg">{title}</h2>
+        {description && <p className="mt-1 text-sm text-fg-soft">{description}</p>}
       </header>
       {children}
     </section>

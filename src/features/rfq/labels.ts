@@ -1,12 +1,13 @@
+import { badge } from "@/components/shared/admin/styles";
 import type { RfqFields } from "./schema";
 import type { RfqStatus } from "./types";
 
 export const STATUS_STYLE: Record<RfqStatus, { label: string; className: string }> = {
-  new: { label: "New", className: "bg-blue-100 text-blue-800" },
-  contacted: { label: "Contacted", className: "bg-amber-100 text-amber-800" },
-  quoted: { label: "Quoted", className: "bg-violet-100 text-violet-800" },
-  won: { label: "Won", className: "bg-emerald-100 text-emerald-800" },
-  lost: { label: "Lost", className: "bg-slate-200 text-slate-700" },
+  new: { label: "New", className: badge.blue },
+  contacted: { label: "Contacted", className: badge.yellow },
+  quoted: { label: "Quoted", className: badge.violet },
+  won: { label: "Won", className: badge.green },
+  lost: { label: "Lost", className: badge.gray },
 };
 
 export const INCOTERM_LABELS: Record<RfqFields["incoterm"], string> = {

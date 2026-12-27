@@ -1,4 +1,5 @@
 import { requireAdminPage } from "@/lib/requireAdminPage";
+import { PageHeader } from "@/components/shared/admin/kit";
 import { RfqFilters } from "@/features/rfq/RfqFilters";
 import { RfqPager } from "@/features/rfq/RfqPager";
 import { RfqTable } from "@/features/rfq/RfqTable";
@@ -26,10 +27,7 @@ export default async function AdminRfqsPage({
 
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-extrabold text-slate-900">Inquiries</h1>
-        <p className="text-sm text-slate-500">{status || search ? `${result.total} of ${allInquiries} match, newest first.` : `${allInquiries} in total, newest first.`}</p>
-      </header>
+      <PageHeader title="Inquiries" description={status || search ? `${result.total} of ${allInquiries} match, newest first.` : `${allInquiries} in total, newest first.`} />
 
       <RfqFilters active={status} counts={counts} search={search} />
       <RfqTable rfqs={result.items} filtered={Boolean(status || search)} />

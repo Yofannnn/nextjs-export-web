@@ -1,3 +1,5 @@
+import { buttonSecondary } from "@/components/shared/admin/styles";
+import { inputClass } from "@/components/shared/FormField";
 import { useLocale } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { STATUS_STYLE } from "./labels";
@@ -27,12 +29,10 @@ export function RfqFilters({ active, counts, search }: { active?: RfqStatus; cou
               key={tab.label}
               href={hrefFor(tab.status)}
               aria-current={isActive ? "page" : undefined}
-              className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-semibold ${
-                isActive ? "bg-slate-900 text-white" : "border border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-              }`}
+              className={`flex items-center gap-2 rounded-md px-3 py-1.5 text-sm font-semibold transition-colors ${isActive ? "bg-fg text-page" : "border border-line text-fg-soft hover:text-fg"}`}
             >
               {tab.label}
-              <span className={`rounded-full px-1.5 text-xs font-bold ${isActive ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"}`}>{tab.count}</span>
+              <span className={`rounded-sm px-1.5 text-xs tabular-nums ${isActive ? "bg-page/20" : "bg-page-alt"}`}>{tab.count}</span>
             </Link>
           );
         })}
@@ -43,19 +43,12 @@ export function RfqFilters({ active, counts, search }: { active?: RfqStatus; cou
         <label htmlFor="rfq-search" className="sr-only">
           Search inquiries
         </label>
-        <input
-          id="rfq-search"
-          name="q"
-          type="search"
-          defaultValue={search}
-          placeholder="Search company, buyer, email, product, country or reference"
-          className="w-full max-w-md rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm placeholder:text-slate-400 focus:border-emerald-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600/30"
-        />
-        <button type="submit" className="cursor-pointer rounded-lg bg-slate-900 px-4 py-2 text-sm font-bold text-white hover:bg-slate-700">
+        <input id="rfq-search" name="q" type="search" defaultValue={search} placeholder="Search company, buyer, email, product, country or reference" className={`${inputClass()} max-w-md`} />
+        <button type="submit" className={buttonSecondary}>
           Search
         </button>
         {search && (
-          <Link href={hrefFor(active, false)} className="flex items-center rounded-lg px-3 text-sm font-semibold text-slate-600 hover:text-slate-900">
+          <Link href={hrefFor(active, false)} className="flex items-center rounded-md px-3 text-sm font-semibold text-fg-soft hover:text-fg">
             Clear
           </Link>
         )}

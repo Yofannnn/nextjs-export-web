@@ -33,15 +33,15 @@ export function LocalizedField({
 
   return (
     <fieldset className="space-y-2">
-      <legend className="text-xs font-bold uppercase text-slate-700">
+      <legend className="text-sm font-semibold text-fg">
         {label}
         {required && (
-          <span aria-hidden className="text-emerald-700">
+          <span aria-hidden className="text-leaf">
             *
           </span>
         )}
       </legend>
-      {hint && <p className="text-xs text-slate-500">{hint}</p>}
+      {hint && <p className="text-xs text-fg-soft">{hint}</p>}
 
       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {routing.locales.map((locale) => {
@@ -59,13 +59,13 @@ export function LocalizedField({
 
           return (
             <div key={locale}>
-              <label htmlFor={id} className="mb-1 block text-[11px] font-semibold text-slate-500">
+              <label htmlFor={id} className="mb-1 block text-xs text-fg-soft">
                 {LANGUAGE_NAMES[locale] ?? locale}
                 {required && (isPrimary ? " (required)" : " (optional, English is shown when empty)")}
               </label>
               {multiline ? <textarea {...register(path)} {...common} rows={rows} /> : <input {...register(path)} {...common} type="text" />}
               {error && (
-                <p id={`${id}-error`} className="mt-1 text-xs font-semibold text-red-600">
+                <p id={`${id}-error`} className="mt-1 text-xs font-semibold text-red-600 dark:text-red-300">
                   {error}
                 </p>
               )}
