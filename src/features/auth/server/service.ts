@@ -21,14 +21,18 @@ import {
 
 const LOGIN_FAILED_MESSAGE = "The email or password is wrong, or the account is temporarily locked. Please try again.";
 
+const DUMMY_PASSWORD_HASH = "$argon2id$v=19$m=19456,t=2,p=1$NNbBNDVwx2NuuRHN9cDl0A$Vud3IQbRAfK9LjvfjFwbJxofTdmTpV4qzxEE3TlNXQw";
+
 export async function login(emailInput: string, password: string, now: Date = new Date()): Promise<Result<{ token: string }>> {
   const admin = await findAdminByEmail(emailInput);
+
+  const passwordMatches = await verifyPassword(admin?.passwordHash ?? DUMMY_PASSWORD_HASH, password);
 
   if (!admin) return fail("invalid", LOGIN_FAILED_MESSAGE);
 
   if (admin.lockedUntil && admin.lockedUntil > now) return fail("invalid", LOGIN_FAILED_MESSAGE);
 
-  if (!(await verifyPassword(admin.passwordHash, password))) {
+  if (!passwordMatches) {
     const failures = await addFailedLogin(admin.id);
     if (failures >= MAX_FAILED_LOGINS) {
       await lockAdmin(admin.id, new Date(now.getTime() + LOCK_MS));
