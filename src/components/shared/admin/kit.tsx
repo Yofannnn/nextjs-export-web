@@ -42,7 +42,7 @@ export function Badge({ tone, children }: { tone: string; children: React.ReactN
 
 export function DataTable({ columns, children }: { columns: string[]; children: React.ReactNode }) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-line bg-surface">
+    <div className="relative overflow-x-auto rounded-lg border border-line bg-surface">
       <table className="w-full min-w-160 text-left text-sm [&_td]:px-4 [&_td]:py-3 [&_tbody_tr]:transition-colors [&_tbody_tr:hover]:bg-page-alt/60">
         <thead className="border-b border-line text-fg-soft">
           <tr>
