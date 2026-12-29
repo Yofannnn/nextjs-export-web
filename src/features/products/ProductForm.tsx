@@ -8,6 +8,7 @@ import { FormProvider, get, useFieldArray, useForm, useFormContext, useWatch, Fi
 import { Archive, ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { slugify } from "@/lib/slug";
+import { useRedirectAfterSave } from "@/hooks/use-redirect-after-save";
 import { FormMessage } from "@/components/shared/admin/kit";
 import { ConfirmButton } from "@/components/shared/admin/ConfirmButton";
 import { actionBar, buttonDanger, buttonPrimary, buttonSecondary, iconButton } from "@/components/shared/admin/styles";
@@ -92,7 +93,7 @@ type ProductFormProps = {
 
 export function ProductForm({ mode, productId, defaultValues, categories, certifications, documents }: ProductFormProps) {
   const router = useRouter();
-  const [notice, setNotice] = useState<string | null>(null);
+  const { redirecting, redirectAfterSave } = useRedirectAfterSave();
   const [serverError, setServerError] = useState<string | null>(null);
 
   const methods = useForm<ProductFormType>({
@@ -129,15 +130,12 @@ export function ProductForm({ mode, productId, defaultValues, categories, certif
   });
 
   const onSubmit = async (values: ProductFormType) => {
-    setNotice(null);
     setServerError(null);
 
     const result = mode === "edit" ? await updateProductAction(productId, values) : await createProductAction(values);
 
     if (result.ok) {
-      if (mode === "create") router.push("/admin/products");
-      else setNotice("Saved.");
-      router.refresh();
+      redirectAfterSave("/admin/products", mode === "create" ? "Product created" : "Changes saved");
       return;
     }
 
@@ -327,11 +325,10 @@ export function ProductForm({ mode, productId, defaultValues, categories, certif
           </button>
         </Section>
 
-        {notice && <FormMessage>{notice}</FormMessage>}
         {serverError && <FormMessage error>{serverError}</FormMessage>}
 
         <div className={actionBar}>
-          <button type="submit" className={buttonPrimary} disabled={isSubmitting}>
+          <button type="submit" className={buttonPrimary} disabled={isSubmitting || redirecting}>
             {mode === "create" ? "Create product" : "Save changes"}
           </button>
           <Link href="/admin/products" className={buttonSecondary}>
