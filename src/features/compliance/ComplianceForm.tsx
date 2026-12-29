@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { FormProvider, useForm, useWatch, FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Trash2 } from "lucide-react";
+import { useRedirectAfterSave } from "@/hooks/use-redirect-after-save";
 import { Field, Section, fieldError, fieldId, inputClass } from "@/components/shared/FormField";
 import { LocalizedField } from "@/components/shared/LocalizedField";
 import { slugify } from "@/lib/slug";
@@ -34,7 +35,7 @@ export function ComplianceForm({ kind, mode, defaultValues, productCount = 0 }: 
     formState: { errors, dirtyFields, isSubmitting },
   } = methods;
 
-  const [notice, setNotice] = useState<string | null>(null);
+  const { redirecting, redirectAfterSave } = useRedirectAfterSave();
   const [serverError, setServerError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
   const nameEn = useWatch({ control: methods.control, name: "name.en" });
@@ -45,15 +46,12 @@ export function ComplianceForm({ kind, mode, defaultValues, productCount = 0 }: 
   }, [mode, codeEdited, nameEn, setValue]);
 
   const onSubmit = async (values: ComplianceFormType) => {
-    setNotice(null);
     setServerError(null);
 
     const result = mode === "edit" ? await updateComplianceAction(kind, defaultValues.id, values) : await createComplianceAction(kind, values);
 
     if (result.ok) {
-      if (mode === "create") router.push(info.basePath);
-      else setNotice("Saved.");
-      router.refresh();
+      redirectAfterSave(info.basePath, mode === "create" ? "Created" : "Changes saved");
       return;
     }
 
@@ -67,7 +65,6 @@ export function ComplianceForm({ kind, mode, defaultValues, productCount = 0 }: 
   };
 
   const onDelete = async () => {
-    setNotice(null);
     setServerError(null);
     setDeleting(true);
     const result = await deleteComplianceAction(kind, defaultValues.id);
@@ -137,11 +134,10 @@ export function ComplianceForm({ kind, mode, defaultValues, productCount = 0 }: 
           </div>
         </Section>
 
-        {notice && <FormMessage>{notice}</FormMessage>}
         {serverError && <FormMessage error>{serverError}</FormMessage>}
 
         <div className={actionBar}>
-          <button type="submit" className={buttonPrimary} disabled={isSubmitting || deleting}>
+          <button type="submit" className={buttonPrimary} disabled={isSubmitting || deleting || redirecting}>
             {mode === "create" ? `Create ${info.singular}` : "Save changes"}
           </button>
           <Link href={info.basePath} className={buttonSecondary}>
@@ -159,7 +155,7 @@ export function ComplianceForm({ kind, mode, defaultValues, productCount = 0 }: 
                 title={`Delete this ${info.singular}?`}
                 description="This cannot be undone."
                 confirmLabel="Delete"
-                disabled={!canDelete || deleting || isSubmitting}
+                disabled={!canDelete || deleting || isSubmitting || redirecting}
                 aria-describedby={canDelete ? undefined : "compliance-delete-help"}
                 className={`${buttonSecondary} ${buttonDanger}`}
                 onConfirm={onDelete}

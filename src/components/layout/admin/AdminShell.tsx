@@ -5,6 +5,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { BadgeCheck, ExternalLink, FileText, FolderTree, Inbox, LogOut, MapPin, Package, Anchor } from "lucide-react";
 import { AnimatedThemeToggler } from "@/components/ui/animated-theme-toggler";
 import { Sidebar, SidebarProvider, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
+import { Toaster } from "@/components/ui/toast";
 import { logoutAction } from "@/features/auth/server/actions";
 
 const groups = [
@@ -116,6 +117,7 @@ export function AdminShell({ brand, email, newCount, children }: { brand: string
           </motion.main>
         </div>
       </SidebarProvider>
+      <Toaster />
     </MotionConfig>
   );
 }

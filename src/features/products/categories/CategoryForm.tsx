@@ -9,6 +9,7 @@ import { useEffect, useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { FormProvider, useForm, useWatch, FieldPath } from "react-hook-form";
 import { Trash2 } from "lucide-react";
+import { useRedirectAfterSave } from "@/hooks/use-redirect-after-save";
 import { Field, Section, fieldError, fieldId, inputClass } from "@/components/shared/FormField";
 import { LocalizedField } from "@/components/shared/LocalizedField";
 import { goToSignIn } from "@/features/auth/utils";
@@ -31,7 +32,7 @@ export function CategoryForm({ mode, defaultValues, productCount = 0 }: { mode: 
     formState: { errors, dirtyFields, isSubmitting },
   } = methods;
 
-  const [notice, setNotice] = useState<string | null>(null);
+  const { redirecting, redirectAfterSave } = useRedirectAfterSave();
   const [serverError, setServerError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -43,15 +44,12 @@ export function CategoryForm({ mode, defaultValues, productCount = 0 }: { mode: 
   }, [mode, codeEdited, nameEn, setValue]);
 
   const onSubmit = async (values: CategoryFormType) => {
-    setNotice(null);
     setServerError(null);
 
     const result = mode === "edit" ? await updateCategoryAction(defaultValues.id, values) : await createCategoryAction(values);
 
     if (result.ok) {
-      if (mode === "create") router.push("/admin/categories");
-      else setNotice("Saved.");
-      router.refresh();
+      redirectAfterSave("/admin/categories", mode === "create" ? "Category created" : "Changes saved");
       return;
     }
 
@@ -65,7 +63,6 @@ export function CategoryForm({ mode, defaultValues, productCount = 0 }: { mode: 
   };
 
   const onDelete = async () => {
-    setNotice(null);
     setServerError(null);
     setDeleting(true);
     const result = await deleteCategoryAction(defaultValues.id);
@@ -118,11 +115,10 @@ export function CategoryForm({ mode, defaultValues, productCount = 0 }: { mode: 
           </div>
         </Section>
 
-        {notice && <FormMessage>{notice}</FormMessage>}
         {serverError && <FormMessage error>{serverError}</FormMessage>}
 
         <div className={actionBar}>
-          <button type="submit" className={buttonPrimary} disabled={isSubmitting || deleting}>
+          <button type="submit" className={buttonPrimary} disabled={isSubmitting || deleting || redirecting}>
             {mode === "create" ? "Create category" : "Save changes"}
           </button>
           <Link href="/admin/categories" className={buttonSecondary}>
@@ -140,7 +136,7 @@ export function CategoryForm({ mode, defaultValues, productCount = 0 }: { mode: 
                 title="Delete this category?"
                 description="This cannot be undone."
                 confirmLabel="Delete"
-                disabled={!canDelete || deleting || isSubmitting}
+                disabled={!canDelete || deleting || isSubmitting || redirecting}
                 aria-describedby={canDelete ? undefined : "category-delete-help"}
                 className={`${buttonSecondary} ${buttonDanger}`}
                 onConfirm={onDelete}

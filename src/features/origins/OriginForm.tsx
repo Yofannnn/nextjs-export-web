@@ -13,6 +13,7 @@ import { Field, Section, fieldError, fieldId, inputClass } from "@/components/sh
 import { LocalizedField } from "@/components/shared/LocalizedField";
 import { goToSignIn } from "@/features/auth/utils";
 import { slugify } from "@/lib/slug";
+import { useRedirectAfterSave } from "@/hooks/use-redirect-after-save";
 import { MAX_ORIGIN_ITEMS, ORIGIN_ICON_LABELS, ORIGIN_TONE_LABELS, originIcons, originTones } from "./constants";
 import { originFormSchema, OriginFormType } from "./schema";
 import { createOriginAction, deleteOriginAction, updateOriginAction } from "./server/actions";
@@ -35,7 +36,7 @@ export function OriginForm({ mode, defaultValues }: { mode: "create" | "edit"; d
 
   const items = useFieldArray({ control, name: "items" });
 
-  const [notice, setNotice] = useState<string | null>(null);
+  const { redirecting, redirectAfterSave } = useRedirectAfterSave();
   const [serverError, setServerError] = useState<string | null>(null);
   const [deleting, setDeleting] = useState(false);
 
@@ -47,15 +48,12 @@ export function OriginForm({ mode, defaultValues }: { mode: "create" | "edit"; d
   }, [mode, codeEdited, nameEn, setValue]);
 
   const onSubmit = async (values: OriginFormType) => {
-    setNotice(null);
     setServerError(null);
 
     const result = mode === "edit" ? await updateOriginAction(defaultValues.id, values) : await createOriginAction(values);
 
     if (result.ok) {
-      if (mode === "create") router.push("/admin/origins");
-      else setNotice("Saved.");
-      router.refresh();
+      redirectAfterSave("/admin/origins", mode === "create" ? "Origin created" : "Changes saved");
       return;
     }
 
@@ -69,7 +67,6 @@ export function OriginForm({ mode, defaultValues }: { mode: "create" | "edit"; d
   };
 
   const onDelete = async () => {
-    setNotice(null);
     setServerError(null);
     setDeleting(true);
     const result = await deleteOriginAction(defaultValues.id);
@@ -170,11 +167,10 @@ export function OriginForm({ mode, defaultValues }: { mode: "create" | "edit"; d
           </button>
         </Section>
 
-        {notice && <FormMessage>{notice}</FormMessage>}
         {serverError && <FormMessage error>{serverError}</FormMessage>}
 
         <div className={actionBar}>
-          <button type="submit" className={buttonPrimary} disabled={isSubmitting || deleting}>
+          <button type="submit" className={buttonPrimary} disabled={isSubmitting || deleting || redirecting}>
             {mode === "create" ? "Create origin" : "Save changes"}
           </button>
           <Link href="/admin/origins" className={buttonSecondary}>
@@ -187,7 +183,7 @@ export function OriginForm({ mode, defaultValues }: { mode: "create" | "edit"; d
                 title="Delete this origin?"
                 description="It disappears from the website. This cannot be undone."
                 confirmLabel="Delete"
-                disabled={deleting || isSubmitting}
+                disabled={deleting || isSubmitting || redirecting}
                 className={`${buttonSecondary} ${buttonDanger}`}
                 onConfirm={onDelete}
               >
