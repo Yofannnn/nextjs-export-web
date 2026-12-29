@@ -14,7 +14,7 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   return (
     <div className="space-y-6">
       <PageHeader title="Edit product" description={<span className="font-mono">{product.slug}</span>} />
-      <ProductForm mode="edit" defaultValues={toFormValues(product)} {...options} />
+      <ProductForm mode="edit" productId={product.id} defaultValues={toFormValues(product)} {...options} />
     </div>
   );
 }

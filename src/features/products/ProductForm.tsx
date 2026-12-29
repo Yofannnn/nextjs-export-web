@@ -1,19 +1,19 @@
 "use client";
 
-import { FormMessage } from "@/components/shared/admin/kit";
-import { ConfirmButton } from "@/components/shared/admin/ConfirmButton";
-import { actionBar, buttonDanger, buttonPrimary, buttonSecondary, iconButton } from "@/components/shared/admin/styles";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { FormProvider, get, useFieldArray, useForm, useFormContext, useWatch, FieldPath } from "react-hook-form";
+import { Archive, ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { slugify } from "@/lib/slug";
-import { goToSignIn } from "@/features/auth/utils";
+import { FormMessage } from "@/components/shared/admin/kit";
+import { ConfirmButton } from "@/components/shared/admin/ConfirmButton";
+import { actionBar, buttonDanger, buttonPrimary, buttonSecondary, iconButton } from "@/components/shared/admin/styles";
 import { Field, Section, fieldError, fieldId, inputClass } from "@/components/shared/FormField";
 import { LocalizedField } from "@/components/shared/LocalizedField";
-import { Archive, ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
+import { goToSignIn } from "@/features/auth/utils";
 import { createProductAction, updateProductAction } from "./server/actions";
 import { ShippingOption } from "./types";
 import { productFormSchema, productStatuses, shippingOptionList, storageTypes, ProductFormType } from "./schema";
@@ -83,21 +83,14 @@ function CheckboxGroup({
   );
 }
 
-export function ProductForm({
-  mode,
-  productId,
-  defaultValues,
-  categories,
-  certifications,
-  documents,
-}: {
-  mode: "create" | "edit";
-  productId?: string;
+type ProductFormProps = {
   defaultValues: ProductFormType;
   categories: Option[];
   certifications: Option[];
   documents: Option[];
-}) {
+} & ({ mode: "create"; productId?: never } | { mode: "edit"; productId: string });
+
+export function ProductForm({ mode, productId, defaultValues, categories, certifications, documents }: ProductFormProps) {
   const router = useRouter();
   const [notice, setNotice] = useState<string | null>(null);
   const [serverError, setServerError] = useState<string | null>(null);
@@ -139,7 +132,7 @@ export function ProductForm({
     setNotice(null);
     setServerError(null);
 
-    const result = mode === "edit" && productId ? await updateProductAction(productId, values) : await createProductAction(values);
+    const result = mode === "edit" ? await updateProductAction(productId, values) : await createProductAction(values);
 
     if (result.ok) {
       if (mode === "create") router.push("/admin/products");
