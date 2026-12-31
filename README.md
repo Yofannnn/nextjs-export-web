@@ -14,8 +14,9 @@ from a protected admin.
 - Certifications and export documents
 - Container planner and calculator
 - RFQ form that saves the inquiry and emails the team
+- Light and dark theme
 
-**Admin** (sign-in required)
+**Admin** (sign-in required, English only)
 
 - Manage products, categories, certifications, export documents and origin hubs
 - Work through incoming inquiries (status, filters, details)
@@ -44,7 +45,7 @@ npm run admin:create -- you@example.com
 npm run dev
 ```
 
-Open <http://localhost:3000>. The admin is at `/en/admin` (`/id/admin` for Indonesian).
+Open <http://localhost:3000>. The admin is at `/en/admin`.
 
 A new database starts empty, except for three example origin hubs added by a migration. Add your
 products, categories and certifications in the admin.
@@ -55,18 +56,18 @@ products, categories and certifications in the admin.
 
 `.env.example` lists everything with comments. In short:
 
-| Variable                                               | Required  | Purpose                                                                    |
-| ------------------------------------------------------ | --------- | -------------------------------------------------------------------------- |
-| `DATABASE_URL`                                         | yes       | PostgreSQL connection string                                               |
-| `SITE_NAME`, `SITE_TAGLINE`                            | yes       | Brand name and tagline                                                     |
-| `CONTACT_EMAIL`, `CONTACT_WHATSAPP`                    | yes       | Contact details                                                            |
-| `COMPANY_NIB`, `COMPANY_KBLI`, `COMPANY_ADDRESS`       | yes       | Legal details shown in the footer                                          |
-| `HERO_BG_URL`, `ABOUT_IMAGE_URL`                       | yes       | Full URLs of the hero and about images                                     |
-| `IMAGE_HOST`                                           | yes       | The one host `next/image` may load images from (must match the URLs above) |
-| `RFQ_REPLY_HOURS`                                      | no        | Reply time promised to buyers (default 12)                                 |
-| `STAT_COUNTRIES`, `STAT_VOLUME`, `STAT_COMPLIANCE`     | no        | Hero figures; empty means hidden                                           |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | for email | Mail server for inquiry notifications                                      |
-| `RFQ_TO_EMAIL`, `RFQ_FROM_EMAIL`                       | for email | Who receives inquiries (comma separated) and the sender address            |
+| Variable                                               | Required  | Purpose                                                                              |
+| ------------------------------------------------------ | --------- | ------------------------------------------------------------------------------------ |
+| `DATABASE_URL`                                         | yes       | PostgreSQL connection string                                                         |
+| `SITE_NAME`, `SITE_TAGLINE`                            | yes       | Brand name and tagline                                                               |
+| `CONTACT_EMAIL`, `CONTACT_WHATSAPP`                    | yes       | Contact details                                                                      |
+| `COMPANY_NIB`, `COMPANY_KBLI`, `COMPANY_ADDRESS`       | yes       | Legal details shown in the footer                                                    |
+| `ABOUT_IMAGE_URL`                                      | yes       | Full URL of the about section image                                                  |
+| `IMAGE_HOST`                                           | yes       | The one host `next/image` may load images from over HTTPS (about and product images) |
+| `RFQ_REPLY_HOURS`                                      | no        | Reply time promised to buyers (default 12)                                           |
+| `STAT_COUNTRIES`, `STAT_VOLUME`, `STAT_COMPLIANCE`     | no        | Hero figures; empty means hidden                                                     |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | for email | Mail server for inquiry notifications                                                |
+| `RFQ_TO_EMAIL`, `RFQ_FROM_EMAIL`                       | for email | Who receives inquiries (comma separated) and the sender address                      |
 
 Without the email settings, inquiries are still saved. In development the email is printed to the
 terminal instead of being sent.
@@ -97,6 +98,9 @@ messages/          UI text (en.json, id.json)
 src/
   app/[locale]/    public pages, and the admin under admin/
   components/      layout, shared form fields, ui
+  config/          site details, image and hero figures (read from env)
+  hooks/           shared React hooks
+  i18n/            language routing and messages loading
   features/        one folder per area: products, compliance, origins, rfq, auth, ...
   lib/             shared helpers
 ```
