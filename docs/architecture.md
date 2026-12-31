@@ -17,6 +17,9 @@ A bilingual (English / Indonesian) website for an export business:
 - **Admin**: sign-in protected screens to manage products, categories, certifications, export
   documents and origin hubs, and to work through incoming inquiries.
 
+The public site is translated; the admin screens are English only (their text is written directly in
+the components, not in `messages/`). Both have a light and dark theme (`next-themes`, light by default).
+
 **Stack:** Next.js (App Router) · TypeScript · Tailwind CSS v4 · next-intl · PostgreSQL ·
 Prisma 7 (`@prisma/adapter-pg`) · zod + react-hook-form · argon2 for passwords · nodemailer (SMTP email).
 
@@ -69,15 +72,19 @@ src/
       admin/         the admin: layout, page, login/, products/, categories/, certifications/,
                      documents/, origins/, rfqs/   (URLs look like /en/admin/products)
   components/
-    layout/          Header, TopBar, Footer, LanguageSwitcher, MobileMenu, AdminNav
-    shared/          FormField, LocalizedField (used by every admin form)
-    ui/              shadcn components (button, dialog)
+    layout/          Header, TopBar, Footer, LanguageSwitcher, MobileMenu, NavLinks, HideOnAdmin
+      admin/         AdminShell: sidebar, sign-out and the toast area
+    shared/          FormField, LocalizedField (translated inputs)
+      admin/         PageHeader, DataTable, ConfirmButton and other admin building blocks
+    ui/              shadcn-style parts (button, dialog, sidebar, toast) and animations
   config/            site.ts, image.ts, stats.ts  (read from env)
   features/          one folder per area (below)
   generated/prisma/  the generated Prisma client (not committed)
   i18n/              next-intl routing, navigation, request config
-  lib/               shared helpers: env-reader, prisma, result, run-action, revalidate,
-                     requireAdmin, requireAdminPage, mailer, limiter, dbEnum, slug, format, localized
+  hooks/             use-mobile, use-redirect-after-save
+  lib/               shared helpers: env-reader, prisma, prisma-errors, result, run-action, revalidate,
+                     requireAdmin, requireAdminPage, mailer, limiter, formSchema, dbEnum, slug,
+                     format, localized
 ```
 
 ### Inside a feature
@@ -99,6 +106,9 @@ features/products/
     actions.ts      "use server": what the forms call
 ```
 
+`compliance/` covers two things, certifications and export documents. They share the same screens and
+server code, switched by a `kind` argument (`kinds.ts`, `pages.tsx`, `server/repository.ts`).
+
 `rfq/`, `compliance/`, `origins/` and `auth/` follow the same shape. Landing-only sections with no
 data behind them (`hero`, `about`, `planner`) are plain folders.
 
@@ -119,10 +129,15 @@ There is no `src/data/` folder any more: everything the owner edits lives in the
 | Layer          | Does                                                                                                   | Must not                     |
 | -------------- | ------------------------------------------------------------------------------------------------------ | ---------------------------- |
 | **repository** | Prisma queries, nothing else                                                                           | contain rules, check sign-in |
-| **service**    | rules: what is valid, what is allowed, what refuses. Admin functions start with `await requireAdmin()` | import Prisma directly       |
+| **service**    | rules: what is valid, what is allowed, what refuses. Admin functions start with `await requireAdmin()` | query the database itself    |
 | **actions**    | thin: `requireAdmin()` -> validate with zod -> call service -> refresh the cache -> return a `Result`  | contain business rules       |
 
-Pages and components call **services** (never repositories, never Prisma).
+Pages and components call **services** (never repositories, never Prisma). Services and mappers may
+import Prisma's types and constants (such as `Prisma.DbNull`), but only repositories query. A service
+may use another feature's repository: products calls `categoryExists`.
+
+Not every action fits the admin pattern: `loginAction`, `logoutAction` and `submitRfq` are public, and
+`submitRfq` returns its own `RfqResult` instead of `Result`.
 
 ### Results instead of exceptions
 
@@ -146,12 +161,16 @@ generic message (`runAction` in `lib/run-action.ts`).
 `/en` and `/id` are **prerendered** from the database. They are rebuilt when an admin changes
 public content (see section 8).
 
+The `[locale]` layout hides the top bar, header and footer on admin pages with `HideOnAdmin`. The footer
+is a server component that reads products and origin hubs, and it is still rendered on the server for
+admin pages even though it is not shown.
+
 ### 5.2 A buyer submits an RFQ
 
 1. Browser: react-hook-form + zod validate; the form sends the values to `submitRfq`.
 2. Server (`processRfq`): validate again -> bot checks (hidden field filled, or submitted in under
    2 seconds -> fake success, nothing stored) -> the product must exist and be **ACTIVE**.
-3. Save the inquiry under a unique reference (`RFQ-20261117-A7K2`); a clash is retried with a new one.
+3. Save the inquiry under a unique reference (`RFQ-20261117-A7F2`); a clash is retried with a new one.
 4. Send the notification email to the team (`server/notify.ts`, sent by `lib/mailer.ts`).
    **Best effort**: if it fails the buyer still succeeds and the failure is logged with the reference.
 5. Return the reference to show to the buyer.
@@ -165,9 +184,15 @@ ever removed.
 2. Action: `requireAdmin()` first -> parse with zod -> `toProductInput`.
 3. Service: references exist (category, certifications, documents), slug is free (create) or
    unchanged (update).
-4. Repository: **one** nested write (columns + images + links), so it is all-or-nothing.
-5. Action refreshes the public site and the admin, returns the `Result`; the form shows field
-   errors, redirects after a create, or says "Saved."
+4. Repository: **one** nested write (columns + images + links), so it is all-or-nothing. An update
+   deletes the old images and links and creates them again.
+5. Action refreshes the public site and the admin and returns the `Result`. On success the form shows
+   a toast and goes back to the list after 3 seconds (`useRedirectAfterSave`), for both create and
+   edit. On failure it shows the field errors, or sends an expired session to the sign-in page.
+
+Categories, certifications, export documents and origin hubs save the same way, and can also be
+deleted from their edit screen (with a confirmation). The inquiry status and note form stays on the
+page and says "Saved."
 
 ---
 
@@ -252,12 +277,14 @@ The public pages are prerendered, so they must be refreshed when the data change
 
 - Every admin action that changes public data calls `revalidatePublicSite()`
   (`revalidatePath("/[locale]", "layout")`), and `revalidateAdmin()` for the admin screens and the
-  "new inquiries" badge.
+  "new inquiries" badge. `revalidateAdmin()` passes `/admin`, without the `[locale]` segment the real
+  route has, so it probably matches nothing (section 12).
 - There is **no time-based fallback** today: a prerendered page changes only when an admin action
   revalidates it or on the next deploy. Content edited directly in the database (SQL) stays hidden
   until then. To add a safety net, `export const revalidate = 3600` in `src/app/[locale]/page.tsx`.
-- Admin screens must never be prerendered: they read the session cookie and live data.
-- **The database must be reachable while building**, because the home page reads it.
+- Admin screens must never be prerendered: they read the session cookie and live data. The admin
+  layout sets `dynamic = "force-dynamic"`.
+- **The database must be reachable while building**, because the home page and footer read it.
 
 > This is the **classic** caching model. It assumes `cacheComponents` is **off** in `next.config.ts`.
 > With `cacheComponents: true` the route settings above are not allowed and every database read
@@ -267,13 +294,15 @@ The public pages are prerendered, so they must be refreshed when the data change
 
 ## 9. Where content lives
 
-| Kind                                                         | Lives in                           | Why                                                  |
-| ------------------------------------------------------------ | ---------------------------------- | ---------------------------------------------------- |
-| Button labels, headings, form text                           | `messages/en.json`, `id.json`      | UI text, translated by developers                    |
-| Products, categories, certifications, documents, origin hubs | **database** (edited in the admin) | the owner changes them                               |
-| Company name, contact, NIB, address                          | env vars (`config/site.ts`)        | per deployment; required, the build fails if missing |
-| Site images (hero, about)                                    | env vars (full URLs)               | few fixed slots                                      |
-| Product images                                               | full URLs stored with the product  | many, edited in the admin                            |
+| Kind                                                          | Lives in                           | Why                                                  |
+| ------------------------------------------------------------- | ---------------------------------- | ---------------------------------------------------- |
+| Public button labels, headings, form text, hero route figures | `messages/en.json`, `id.json`      | UI text, translated by developers                    |
+| Admin screen text                                             | the components (English only)      | used by the team only                                |
+| Container capacities and types used by the calculator         | `features/planner/data.ts`         | fixed planning figures                               |
+| Products, categories, certifications, documents, origin hubs  | **database** (edited in the admin) | the owner changes them                               |
+| Company name, contact, NIB, address                           | env vars (`config/site.ts`)        | per deployment; required, the build fails if missing |
+| About section image                                           | `ABOUT_IMAGE_URL` (full URL)       | one fixed slot; the hero uses no image               |
+| Product images                                                | full URLs stored with the product  | many, edited in the admin                            |
 
 There is no seed script. A fresh database starts empty, and the owner creates content in the admin.
 The one exception: the migration that created `origin_hubs` also inserts the three hubs that used to
@@ -283,18 +312,18 @@ be hardcoded, so the "Supply Corridor" section is not blank after deploying.
 
 ## 10. Environment variables
 
-| Variable                                               | Purpose                                                                                       |
-| ------------------------------------------------------ | --------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                         | PostgreSQL connection                                                                         |
-| `SITE_NAME`, `SITE_TAGLINE`                            | brand shown in header and footer                                                              |
-| `CONTACT_EMAIL`, `CONTACT_WHATSAPP`                    | contact details (top bar, footer, error messages)                                             |
-| `COMPANY_NIB`, `COMPANY_KBLI`, `COMPANY_ADDRESS`       | legal details in the footer                                                                   |
-| `RFQ_REPLY_HOURS`                                      | the reply time promised to buyers (default 12): only promise what you can meet                |
-| `STAT_COUNTRIES`, `STAT_VOLUME`, `STAT_COMPLIANCE`     | optional hero figures; empty = hidden                                                         |
-| `HERO_BG_URL`, `ABOUT_IMAGE_URL`                       | site images (full URLs). **Required**: the app fails to start without them                    |
-| `IMAGE_HOST`                                           | the **one** host `next/image` may load images from (hero, about and product images). Required |
-| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | the mail server used to send notifications                                                    |
-| `RFQ_TO_EMAIL`, `RFQ_FROM_EMAIL`                       | who receives inquiries (comma separated), and the sender address                              |
+| Variable                                               | Purpose                                                                                            |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                         | PostgreSQL connection                                                                              |
+| `SITE_NAME`, `SITE_TAGLINE`                            | brand shown in header and footer                                                                   |
+| `CONTACT_EMAIL`, `CONTACT_WHATSAPP`                    | contact details (top bar, footer, error messages)                                                  |
+| `COMPANY_NIB`, `COMPANY_KBLI`, `COMPANY_ADDRESS`       | legal details in the footer                                                                        |
+| `RFQ_REPLY_HOURS`                                      | the reply time promised to buyers (default 12): only promise what you can meet                     |
+| `STAT_COUNTRIES`, `STAT_VOLUME`, `STAT_COMPLIANCE`     | optional hero figures; empty = hidden                                                              |
+| `ABOUT_IMAGE_URL`                                      | about section image (full URL). **Required**                                                       |
+| `IMAGE_HOST`                                           | the **one** host `next/image` may load images from over HTTPS (about and product images). Required |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` | the mail server used to send notifications                                                         |
+| `RFQ_TO_EMAIL`, `RFQ_FROM_EMAIL`                       | who receives inquiries (comma separated), and the sender address                                   |
 
 Email is sent by `src/lib/mailer.ts` with nodemailer over SMTP. In development, when SMTP is not
 configured, the email is printed to the terminal instead. In production it fails (and the failure is
@@ -302,7 +331,8 @@ logged), but the buyer's inquiry is still saved. To change provider (for example
 HTTPS email API), rewrite only `sendMail` in that file.
 
 `.env` and `.env.local` are never committed; `.env.example` is. The Prisma commands read **only
-`.env`** (`prisma7.config.ts` loads `dotenv/config`), so keep `DATABASE_URL` there.
+`.env`** (`prisma7.config.ts` loads `dotenv/config`), so keep `DATABASE_URL` there. `scripts/admin.ts` reads
+`.env.local` first, then `.env`.
 
 ---
 
@@ -312,15 +342,26 @@ HTTPS email API), rewrite only `sendMail` in that file.
 - Server actions are public endpoints: all input is re-validated on the server with the same zod
   schemas the forms use, and the product shown in the RFQ form is checked against the database.
 - Buyer text is never rendered as HTML (React escapes it; the notification email is plain text).
-- The admin is meant to send `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `nosniff`, `no-store`
-  (set in `next.config.ts`). **Check this:** the rule's `source` is `/admin/:path*`, but real URLs are
-  `/en/admin/...`, so it probably never matches. Use `/:locale/admin/:path*` and confirm with
-  `curl -I http://localhost:3000/en/admin/login`.
+- Admin pages get `X-Frame-Options: DENY`, `frame-ancestors 'none'`, `nosniff`,
+  `Referrer-Policy: same-origin` and `no-store`, set in `next.config.ts` for `/:locale/admin/:path*`.
+  Check after deploying with `curl -I <site>/en/admin/login`.
 - The inquiry search escapes `%` and `_`, which Prisma would otherwise treat as wildcards.
 - Sign-in redirects accept only paths inside `/admin` (no open redirect).
 
-## 12. Known limits (not built yet)
+## 12. Known issues and limits
 
+### Bugs to fix
+
+- **Sign-in is case-sensitive on email.** `scripts/admin.ts` stores emails in lowercase, but
+  `loginSchema` only trims. Fix: lowercase the email in the schema.
+- **`revalidateAdmin()` path.** Likely fix: `revalidatePath("/[locale]/admin", "layout")`. Admin pages
+  are dynamic, so the effect today is limited. Not verified in a running app.
+- **Image URLs are not checked against `IMAGE_HOST`.** The product form accepts any URL, but an image
+  from another host (or over plain `http`) will not load on the public site.
+
+### Not built yet
+
+- Automated tests.
 - Rate limiting on the buyer's RFQ form (only a hidden field and a minimum fill time).
 - Two-factor sign-in and password reset by email (the command `admin:password` resets a password).
 - Deleting an inquiry (needed for privacy requests) and a retention rule for old inquiries.
@@ -331,12 +372,15 @@ HTTPS email API), rewrite only `sendMail` in that file.
 
 ## 13. How to...
 
-**Add a field to products:** `prisma/schema.prisma` -> `npx prisma migrate dev --name <what_changed>` -> `features/products/mappers.ts`
-(both directions) -> `types.ts` -> `schema.ts` (+ `toFormValues`, `toProductInput`) -> `ProductForm.tsx` ->
-the public UI that shows it.
+**Add a field to products:** `prisma/schema.prisma` -> `npx prisma migrate dev --name <what_changed>` ->
+`features/products/types.ts` -> `schema.ts` -> `mappers.ts` (`emptyProductForm`, `toFormValues`,
+`toProductInput`, `toProduct`, `toProductColumns`) -> `ProductForm.tsx` -> the public UI that shows it.
 
-**Add a language:** add it to `i18n/routing.ts` and a `messages/xx.json`; `LocalizedField` shows the
-new box automatically, but the zod `Localized` schemas need the new key.
+**Add a language:** add it to `i18n/routing.ts` and add `messages/xx.json`. `LocalizedField` shows the new
+box automatically, but these are written for `en` and `id` only and need the new key: the schemas in
+`lib/formSchema.ts`, the `localizedSchema` copies in the services and product mappers, the empty form
+values and mappers, `LANGUAGE_NAMES`, and in `rfq/` the `locale` enum, `server/mappers.ts`,
+`LANGUAGE_LABELS` and `mailtoLink`.
 
 **Add an origin hub:** Admin -> Origins -> New. Up to 8 commodities per hub, each in English and
 (optionally) Indonesian.
